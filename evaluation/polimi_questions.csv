@@ -1,0 +1,150 @@
+question_id,group,programme,language,academic_year,question,answerable,expected_answer,pdf,pdf_page,expected_section,evidence
+M3-01,T2A,Computer Science and Engineering,EN,2026/27,How many CFU is Foundations of Operations Research in T2A?,yes,5.0 CFU,Course of Study Regulations.pdf,10,1st Year Courses - Previously Approved Study Plan: T2A - COMPUTER SCIENCE AND,Code: 088983 | Training activities: C | SSD SM 639/24: MATH- 06/A | Teaching Name: FOUNDATIONS OF OPERATIONS RESEARCH | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-02,T2A,Computer Science and Engineering,IT,2026/27,In quale semestre si tiene Formal Languages and Compilers nel T2A?,yes,1st semester,Course of Study Regulations.pdf,10,1st Year Courses - Previously Approved Study Plan: T2A - COMPUTER SCIENCE AND,Code: 089182 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: FORMAL LANGUAGES AND COMPILERS | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-03,T2A,Computer Science and Engineering,EN,2026/27,How many credits is Databases 2 in T2A?,yes,5.0 CFU,Course of Study Regulations.pdf,10,1st Year Courses - Previously Approved Study Plan: T2A - COMPUTER SCIENCE AND,Code: 089183 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: DATABASES 2 | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-04,T2A,Computer Science and Engineering,IT,2026/27,Quanti CFU vale Software Engineering 2 nel T2A?,yes,5.0 CFU,Course of Study Regulations.pdf,10,1st Year Courses - Previously Approved Study Plan: T2A - COMPUTER SCIENCE AND,Code: 054443 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: SOFTWARE ENGINEERING 2 | Period: 1st semester | CFU: 5.0 [2.0 ] | CFU Group: 5.0
+M3-05,T2A,Computer Science and Engineering,EN,2026/27,When is Computing Infrastructures taught in T2A?,yes,2nd semester,Course of Study Regulations.pdf,10,1st Year Courses - Previously Approved Study Plan: T2A - COMPUTER SCIENCE AND,Code: 095898 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: Computing Infrastructures | Period: 2nd semester | CFU: 5.0 | CFU Group: 10.0
+M3-06,T2A,Computer Science and Engineering,IT,2026/27,Qual è il semestre di Computer Security - UIC 587 nel T2A?,yes,2nd semester,Course of Study Regulations.pdf,10,1st Year Courses - Previously Approved Study Plan: T2A - COMPUTER SCIENCE AND,Code: 055633 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: COMPUTER SECURITY - UIC 587 | Period: 2nd semester | CFU: 5.0
+M3-07,T2D,Computer Science and Engineering,IT,2026/27,In quale semestre si tiene Software Engineering 2 nel T2D?,yes,1st semester,Course of Study Regulations.pdf,11,"1st Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING, BUSINESS",Code: 054443 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: SOFTWARE ENGINEERING 2 | Period: 1st semester | CFU: 5.0 [2.0 ] | CFU Group: 5.0
+M3-08,T2D,Computer Science and Engineering,EN,2026/27,How many credits does Databases 2 carry in T2D?,yes,5.0 CFU,Course of Study Regulations.pdf,11,"1st Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING, BUSINESS",Code: 089183 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: DATABASES 2 | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-09,T2D,Computer Science and Engineering,IT,2026/27,Quanti CFU vale Performance Evaluation and Applications nel T2D?,yes,5.0 CFU,Course of Study Regulations.pdf,11,"1st Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING, BUSINESS",Code: 056897 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: PERFORMANCE EVALUATION AND APPLICATIONS | Period: 1st semester | CFU: 5.0 | CFU Group: 15.0
+M3-10,T2D,Computer Science and Engineering,EN,2026/27,When is Design and Implementation of Mobile Applications taught in T2D?,yes,1st semester,Course of Study Regulations.pdf,11,"1st Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING, BUSINESS",Code: 093212 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: DESIGN AND IMPLEMENTATION OF MOBILE APPLICATIONS | Period: 1st semester | CFU: 5.0
+M3-11,T2D,Computer Science and Engineering,IT,2026/27,In quale semestre si tiene Technologies for Information Systems nel T2D?,yes,1st semester,Course of Study Regulations.pdf,11,"1st Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING, BUSINESS",Code: 052537 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: TECHNOLOGIES FOR INFORMATION SYSTEMS | Period: 1st semester | CFU: 5.0 [1.0 ]
+M3-12,T2D,Computer Science and Engineering,EN,2026/27,How many credits is Recommender Systems in T2D?,yes,5.0 CFU,Course of Study Regulations.pdf,11,"1st Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING, BUSINESS",Code: 052534 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: RECOMMENDER SYSTEMS | Period: 1st semester | CFU: 5.0 [2.0 ]
+M3-13,T2D,Computer Science and Engineering,IT,2026/27,Quanti CFU vale Strategy & Marketing nel T2D?,yes,10.0 CFU,Course of Study Regulations.pdf,13,"2nd Year Courses - Previously Approved Study Plan: T2D - ICT ENGINEERING,",Code: 052795 | Training activities: C | SSD SM 639/24: IEGE- 01/A | Teaching Name: STRATEGY & MARKETING | Period: 1st semester | CFU: 10.0 [1.0 ] | CFU Group: 10.0
+M3-14,T2I,Computer Science and Engineering,EN,2026/27,When is Foundations of Operations Research taught in the T2I plan?,yes,1st semester,Course of Study Regulations.pdf,11,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 088983 | Training activities: C | SSD SM 639/24: MATH- 06/A | Teaching Name: FOUNDATIONS OF OPERATIONS RESEARCH | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-15,T2I,Computer Science and Engineering,IT,2026/27,Quanti CFU vale Software Engineering 2 nel T2I?,yes,5.0 CFU,Course of Study Regulations.pdf,11,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 054443 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: SOFTWARE ENGINEERING 2 | Period: 1st semester | CFU: 5.0 [2.0 ] | CFU Group: 5.0
+M3-16,T2I,Computer Science and Engineering,EN,2026/27,How many credits is Systems and Methods for Big and Unstructured Data in T2I?,yes,5.0 CFU,Course of Study Regulations.pdf,12,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 056901 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: SYSTEMS AND METHODS FOR BIG AND UNSTRUCTURED DATA | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-17,T2I,Computer Science and Engineering,IT,2026/27,In quale semestre si tiene Foundations of Artificial Intelligence nel T2I?,yes,1st semester,Course of Study Regulations.pdf,12,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 056889 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: FOUNDATIONS OF ARTIFICIAL INTELLIGENCE | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-18,T2I,Computer Science and Engineering,EN,2026/27,When is Advanced Computer Architectures taught in T2I?,yes,2nd semester,Course of Study Regulations.pdf,12,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 088949 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: ADVANCED COMPUTER ARCHITECTURES | Period: 2nd semester | CFU: 5.0 | CFU Group: 5.0
+M3-19,T2I,Computer Science and Engineering,IT,2026/27,Quanti CFU vale il primo modulo di Model Identification and Data Analysis nel T2I?,yes,5.0 CFU,Course of Study Regulations.pdf,12,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 090037 | Training activities: C | SSD SM 639/24: IINF- 04/A | Teaching Name: MODEL IDENTIFICATION AND DATA ANALYSIS - 1ST MODULE | Period: 2nd semester | CFU: 5.0 | CFU Group: 5.0
+M3-20,T2I,Computer Science and Engineering,EN,2026/27,"How many credits is Machine Learning in T2I, and when is it taught?",yes,"5.0 CFU, 2nd semester",Course of Study Regulations.pdf,12,1st Year Courses - Previously Approved Study Plan: T2I - ARTIFICIAL INTELLIGENCE,Code: 097683 | Training activities: B | SSD SM 639/24: IINF- 05/A | Teaching Name: MACHINE LEARNING | Period: 2nd semester | CFU: 5.0 | CFU Group: 5.0
+M3-21,Architecture,Architecture,EN,2026/27,How many credits does Architecture course 055597 carry?,yes,6.0 CFU,Course of Study Regulations Architecture.pdf,9,1st Year Courses - Previously Approved Study Plan: AEC - Architecture and City,"Code: 055597 | Training activities: B,C | SSD SM 639/24: CEAR- 09/A | Teaching Name: THEORY AND CRITICISM OF ARCHITECTURE | Period: 1st semester | CFU: 6.0 | CFU Group: 6.0 (Grp. Opt.)"
+M3-22,Architecture,Architecture,IT,2026/27,In quale semestre si tiene il corso di Architettura 055599?,yes,1st semester,Course of Study Regulations Architecture.pdf,9,1st Year Courses - Previously Approved Study Plan: AEC - Architecture and City,Code: 055599 | Training activities: B | SSD SM 639/24: CEAR- 11/A | Teaching Name: HISTORY AND THEORIES OF CONTEMPORARY ARCHITECTURE | Period: 1st semester | CFU: 6.0 | CFU Group: 6.0 (Grp. Opt.)
+M3-23,Architecture,Architecture,EN,2026/27,"How many credits is Architectural and Urban Design Laboratory, code 055605?",yes,16.0 CFU,Course of Study Regulations Architecture.pdf,9,1st Year Courses - Previously Approved Study Plan: AEC - Architecture and City,"Code: 055605 | Training activities: B,C | SSD SM 639/24: CEAR- 06/A CEAR- 07/A CEAR- 09/A CEAR- 12/B | Teaching Name: ARCHITECTURAL AND URBAN DESIGN LABORATORY | Period: 1st semester | CFU: 16.0 | CFU Group: 16.0"
+M3-24,Architecture,Architecture,IT,2026/27,In quale semestre si tiene il laboratorio di Architettura 063183?,yes,2nd semester,Course of Study Regulations Architecture.pdf,9,1st Year Courses - Previously Approved Study Plan: AEC - Architecture and City,"Code: 063183 | Training activities: B,C | SSD SM 639/24: CEAR- 08/C CEAR- 09/A | Teaching Name: ARCHITECTURAL DESIGN AND CONSTRUCTION LABORATORY | Period: 2nd semester | CFU: 10.0 | CFU Group: 10.0 (Grp. Opt.)"
+M3-25,Architecture,Architecture,EN,2026/27,"How many credits does Design Laboratory for Built Heritage, code 063192, carry?",yes,10.0 CFU,Course of Study Regulations Architecture.pdf,9,1st Year Courses - Previously Approved Study Plan: AEC - Architecture and City,"Code: 063192 | Training activities: B,C | SSD SM 639/24: CEAR- 09/A CEAR- 11/B | Teaching Name: DESIGN LABORATORY FOR BUILT HERITAGE | Period: 2nd semester | CFU: 10.0"
+M3-26,Electrical Engineering,Electrical Engineering,EN,2026/27,How many credits is Digital Signal Processing for Power Systems Monitoring?,yes,10.0 CFU,Course of Study Regulations Electrical.pdf,8,1st Year Courses - Previously Approved Study Plan: R2D - ELECTRICAL ENGINEERING,Code: 057167 | Training activities: B | SSD SM 639/24: IMIS-01/B | Teaching Name: DIGITAL SIGNAL PROCESSING FOR POWER SYSTEMS MONITORING | Period: 1st semester | CFU: 10.0 | CFU Group: 10.0
+M3-27,Electrical Engineering,Electrical Engineering,IT,2026/27,In quale semestre si tiene Smart Measurement Architectures for Electric Systems?,yes,1st semester,Course of Study Regulations Electrical.pdf,8,1st Year Courses - Previously Approved Study Plan: R2D - ELECTRICAL ENGINEERING,Code: 052570 | Training activities: B | SSD SM 639/24: IMIS-01/B | Teaching Name: SMART MEASUREMENT ARCHITECTURES FOR ELECTRIC SYSTEMS | Period: 1st semester | CFU: 10.0
+M3-28,Electrical Engineering,Electrical Engineering,EN,2026/27,"How many individual credits does Electric Power Systems, code 055681, carry?",yes,10.0 CFU,Course of Study Regulations Electrical.pdf,8,1st Year Courses - Previously Approved Study Plan: R2D - ELECTRICAL ENGINEERING,Code: 055681 | Training activities: B | SSD SM 639/24: IIND-08/B | Teaching Name: ELECTRIC POWER SYSTEMS | Period: 1st semester | CFU: 10.0 [2.0 ] | CFU Group: 10.0
+M3-29,Electrical Engineering,Electrical Engineering,IT,2026/27,Quanti CFU vale Mathematical Analysis Tools for Engineering?,yes,8.0 CFU,Course of Study Regulations Electrical.pdf,8,1st Year Courses - Previously Approved Study Plan: R2D - ELECTRICAL ENGINEERING,Code: 052571 | Training activities: C | SSD SM 639/24: MATH- 03/A | Teaching Name: MATHEMATICAL ANALYSIS TOOLS FOR ENGINEERING | Period: 1st semester | CFU: 8.0 | CFU Group: 8.0
+M3-30,Electrical Engineering,Electrical Engineering,EN,2026/27,In which semester is Materials for Electrical Applications offered?,yes,1st semester,Course of Study Regulations Electrical.pdf,8,1st Year Courses - Previously Approved Study Plan: R2D - ELECTRICAL ENGINEERING,Code: 052572 | Training activities: C | SSD SM 639/24: IMAT-01/A | Teaching Name: MATERIALS FOR ELECTRICAL APPLICATIONS | Period: 1st semester | CFU: 5.0 | CFU Group: 5.0
+M3-31,Electrical Engineering,Electrical Engineering,IT,2026/27,"In quale semestre si tiene Power Electronics, codice 093588?",yes,2nd semester,Course of Study Regulations Electrical.pdf,8,1st Year Courses - Previously Approved Study Plan: R2D - ELECTRICAL ENGINEERING,Code: 093588 | Training activities: B | SSD SM 639/24: IIND-08/A | Teaching Name: POWER ELECTRONICS | Period: 2nd semester | CFU: 10.0 | CFU Group: 10.0
+M3-32,T2A,Computer Science and Engineering,IT,2026/27,Quali sono i minimi di CFU del T2A per TABA e per TABA più TABB?,yes,Almeno 45 CFU in TABA e almeno 55 CFU complessivi in TABA e TABB.,Course of Study Regulations.pdf,40,Vincoli addizionali per il piano di studi T2A,"Dovranno essere selezionati tutti gli insegnamenti obbligatori del piano T2A (salvo che nel caso
+siano già stati sostenuti al I livello), con i seguenti  vincoli minimi  sulle tabelle,  inclusi gli
+insegnamenti obbligatori:
+1. almeno
+15
+cfu
+dal
+Gruppo
+INT1
+(incluso
+l'insegnamento ALGEBRA AND
+MATHEMATICAL LOGIC se assegnato come obbligo nel decreto di ammissione alla
+Laurea Magistrale);
+2. almeno 55 cfu complessivi nei  Gruppi TABA e TABB, di cui almeno 45 cfu dal gruppo
+TABA;
+Inoltre, è possibile inserire nel proprio piano al più un insegnamento a scelta tra quelli elencati
+nelle tabelle DOT e SOFT SKILLS (rispettivamente, offerti dalla Scuola di Dottorato e afferenti a
+tematiche soft-skill). Eventuali altri  insegnamenti  selezionati da  questi elenchi possono essere
+inseriti come insegnamenti in soprannumero.
+Dei
+seguenti
+insegnamenti:
+COMPUTER
+ETHICS,
+ETHICS
+FOR
+TECHNOLOGY,
+DISTRIBUTED
+SOFTWARE
+DEVELOPMENT,
+INFORMATICA
+E
+DIRITTO,
+MULTIDISCIPLINARY PROJECT, PROGETTO MULTIDISCIPLINARE, PHILOSOPHICAL
+ISSUES OF COMPUTER SCIENCE, ROBOTICS AND DESIGN ne possono essere inseriti nel
+piano di studi come corsi effettivi al massimo due (possono essere inseriti tutti come corsi in
+sovrannumero).
+Gli studenti che seguono il piano di studi T2A non potranno inserire nel proprio piano di studi più
+di tre dei seguenti cinque insegnamenti:
+1. ARTIFICIAL NEURAL NETWORKS AND DEEP LEARNING
+2. DATA MINING
+3. FOUNDATIONS OF ARTIFICIAL INTELLIGENCE
+4. MACHINE LEARNING
+5. UNCERTAINTY IN ARTIFIIAL INTELLIGENCE
+Nel compilare il proprio piano di studi lo studente tenga presente che questi vincoli potranno
+essere verificati solo al momento della presentazione di un piano di studi completo per entrambi
+gli anni di corso.
+Nota bene: si rammenta che di norma non è possibile convertire un esame in soprannumero (ossia
+supplementare rispetto ai 120 crediti previsti) in esame effettivo senza la presentazione di un
+nuovo piano degli studi."
+M3-33,Architecture,Architecture,EN,2026/27,What do I need to complete to earn the Architecture master's degree?,yes,"120 CFU, mandatory curricular internship, and the final exam.",Course of Study Regulations Architecture.pdf,7,7.1 Requirements for obtaining the qualification,"To obtain a Master's Degree, students must acquire 120 credits (CFU), complete the mandatory
+curricular internship, and pass the final exam.
+In particular, for the characterising activities (Architectural and urban planning, Historical
+disciplines for architecture, Structural analysis and design of architecture, Estimative disciplines
+for architecture and urban planning, Urban planning and territorial planning, Representation of
+architecture and the environment, Theories and techniques for architectural restoration, Physical-
+technical and plant engineering disciplines for architecture, Technological disciplines for
+architecture and building production, Economic, social and legal disciplines for architecture and
+urban planning) a minimum of 50 credits is required; for related activities a minimum of 12 credits
+is required; for the internship a minimum of 6 credits is required; for elective activities (8) and the
+final exam (12) a minimum of 20 credits is required.
+Pursuant to Law No. 33 of April 12, 2022, simultaneous enrollment in two degree programs is
+permitted. Enrollment in two degree programs is permitted if they are in different degree classes
+and differ in at least two-thirds of the learning activities, in terms of academic credits.
+In accordance with Law No. 33, upon student request, the maximum number of credits already
+acquired in another degree program that can be validated is 40 credits for Master's degree
+programs.
+Please note that courses belonging to study programmes of a different level or type from the course
+in which you are enrolled cannot be validated.
+All details regarding the deadlines for submitting the validation application and the administrative
+fees to be paid are available on the University website ( https://www.polimi.it/contemporanea-
+iscrizione )"
+M3-34,Architecture,Architecture,IT,2026/27,Quale percentuale minima di ore devo frequentare nei workshop di Architettura?,yes,Almeno il 70% delle ore totali.,Course of Study Regulations Architecture.pdf,7,7.2 Attendance and teaching methods used,"The program is full-time.
+Teaching is organized into:
+- Courses (single-subject or integrated)
+- Workshops
+, each of which is assigned a number of university training credits ( CFU ) as indicated in the
+Program Prospectus.
+One university training credit ( CFU ) corresponds to 25 hours of student work, including both
+classroom teaching and individual study.
+Single-subject courses may include ongoing assessments and conclude with an exam.
+Integrated courses may include ongoing tests and are organized into modules taught by multiple
+instructors who are members of a single examination commission. Integrated courses require a
+single exam for the student.
+Workshops are coordinated by the instructors responsible for the modules integrated within the
+workshop. Attendance at workshops is mandatory for at least 70% of the total hours. Attendance is
+verified by all instructors responsible for the workshop, based on criteria consistent with the"
+M3-35,Electrical Engineering,Electrical Engineering,EN,2026/27,How long is the Electrical Engineering master's degree and how many credits does it require?,yes,Two years and 120 credits.,Course of Study Regulations Electrical.pdf,2,3. Educational Objectives,"Introduction
+The Degree Courses in Electrical Engineering have been designed to meet the following educational objectives.
+General Educational Objectives
+To outline a harmonious path for basic and first-level electrical engineering training, which respects the teaching load of a
+three-year course;
+Appropriately enhance both preparatory training for the Master's Degree and applied opportunities, with a solid general
+education;
+Adapt orientation activities to the world of work and to the exercise of planning and independent judgment skills;
+Promote the completion of methodological training with laboratory activities in the chosen specialist areas;
+Request the independent development, guided by a tutor, of papers and projects starting from the 1st level and culminating in a
+thesis at the 2nd level;
+Encourage the possibility of making autonomous choices, necessarily limited to the 1st level, broader at the 2nd level.
+Specific Training Objectives
+Allow the choice between some well-defined areas of expertise in relation to the fundamental subjects, but such as to allow for
+various types of specialization, according to the student's free choice;
+Promote the completion of methodological training with laboratory activities in the chosen specialist areas;
+Encourage the ability to make broad and numerous independent choices based on one's own training plan consistent with the
+chosen area of ​expertise;
+Request the independent development, guided by a supervisor, of a thesis that is original and consistent with the student's
+chosen educational path.
+To attract international students and offer Italian students who desire it an international learning environment with a Master's
+Degree in Electrical Engineering that includes courses taught both in Italian and English.
+Master's Degree in Electrical Engineering
+The two-year Master's Degree in Electrical Engineering (second level) (120 credits) aims to provide students with advanced training
+for highly qualified positions in the scientific and technical fields of Electrical Engineering, to perform and manage even complex
+design activities, and to promote and develop technological innovation. This requires, in addition to the solid foundational training"
+M3-36,T2A,Computer Science and Engineering,EN,2026/27,What grade did I personally receive on my T2A Databases 2 exam?,no,,,,,
+M3-37,T2D,Computer Science and Engineering,IT,2026/27,Qual è il numero di protocollo della mia domanda di ammissione al T2D?,no,,,,,
+M3-38,T2I,Computer Science and Engineering,EN,2026/27,At what exact time did I submit my individual T2I application?,no,,,,,
+M3-39,Architecture,Architecture,IT,2026/27,Quale studio ha già accettato la mia candidatura personale per il tirocinio di Architettura?,no,,,,,
+M3-40,Electrical Engineering,Electrical Engineering,EN,2026/27,What was my personal score on the Electrical Engineering admission assessment?,no,,,,,
