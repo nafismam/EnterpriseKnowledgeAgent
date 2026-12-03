@@ -13,4 +13,6 @@
 - Chunk caches at `data/chunks/` can be recreated. Track labels follow recognized headings. Computer Science has a mixed-language label.
 - M3 draft ready for review at `evaluation/polimi_questions.csv`.
 - 40 unique questions, eight per group, 21 English and 19 Italian. All 35 answerable references matched and five expect abstention.
-- Next is M4 after review. Build BM25 and E5 indexes and measure retrieval.
+- M4 complete. BM25 recall@5 30/35 and MRR 0.768. E5 recall@5 27/35 and MRR 0.512.
+- Indexes cached at `data/indexes/`. Metrics use the exact annotated evidence. Alternate sources can score as misses.
+- Next is M5. Detect scope and evaluate metadata-filtered RRF after approval.
