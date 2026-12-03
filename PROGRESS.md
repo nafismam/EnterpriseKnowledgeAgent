@@ -10,4 +10,7 @@
 - Cleaned 112 pages and 434,214 characters. All three disk reloads matched.
 - Generated cache at `data/pdf_text/` can be recreated by running M1.
 - Some print headers remain on the same line as the document title. Course-table layout needs M2.
-- Next is M2. Split by heading and preserve complete course rows with metadata after approval.
+- M2 complete. 1,191 chunks and 1,005 detected course rows across three PDFs.
+- Passed metadata and row checks for all programmes. Verified Web and Data Science and T2I Machine Learning.
+- Chunk caches at `data/chunks/` can be recreated. Track labels follow recognized headings. Computer Science has a mixed-language label.
+- Next is M3. Draft the evaluation CSV for review after approval.
