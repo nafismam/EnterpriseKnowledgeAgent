@@ -10,5 +10,6 @@
 - M6 complete. Reranking improved recall@5 from 33/35 to 35/35 and MRR@5 from 0.776 to 0.967.
 - Median CPU retrieval plus reranking was 13.753s. Cached scores are under `data/rerank_scores/`.
 - M7 in progress. Added cached cited answers, provider selection and visible scoring.
-- M7 structured Qwen run. Valid format 40/40. Automatic checks 12/40, including all five abstentions. Median generation 15.48s.
-- Qwen abstained on 24 of 35 answerable questions. Review ten notebook outputs and configure an API credential before finishing M7.
+- M7 local comparison complete. Qwen3 8B is the default and passed 29/35 answerable cases. Qwen3 4B passed 7/35.
+- Both passed five abstention cases. Median generation was 29.42s for 8B and 15.48s for 4B.
+- The notebook contains all 40 paired results for manual review.
