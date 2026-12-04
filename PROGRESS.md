@@ -6,9 +6,9 @@
 - M3 complete. `evaluation/polimi_questions.csv` contains 40 questions, including five abstention cases.
 - M4. BM25 recall@5 30/35 and MRR 0.768. E5 recall@5 27/35 and MRR 0.512.
 - M5. Unfiltered RRF recall@5 32/35 and MRR 0.752. Scoped RRF 33/35 and MRR 0.783.
-- Scope comes from question text. All annotated passages stayed eligible and two ranked outside the top five.
-- Metrics use exact annotated passages. Alternate sources can score as misses.
 - Rebuildable caches are stored under `data/`.
 - M6 complete. Reranking improved recall@5 from 33/35 to 35/35 and MRR@5 from 0.776 to 0.967.
 - Median CPU retrieval plus reranking was 13.753s. Cached scores are under `data/rerank_scores/`.
-- Next is M7. Compare cited answers from Qwen and the API model after approval.
+- M7 in progress. Added cached cited answers, provider selection and visible scoring.
+- Two Qwen prompt attempts still produced truncated replies. Second pilot scored 3/5 on automated checks. Full run paused.
+- API comparison awaits credentials. Resume M7 after approval to try structured output and finish both benchmarks.
