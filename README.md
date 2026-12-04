@@ -1,5 +1,25 @@
 # Enterprise Knowledge Agent
 
+## Current Polimi notebook
+
+Start with [the project guide](presentations/Polimi%20RAG%20Project%20Guide.pdf) for the decisions, earlier experiments and measured improvements. The [main notebook](rag_polimi.ipynb) contains the implementation and all 40 paired answers. The [evaluation CSV](evaluation/polimi_questions.csv) contains the expected answers and source passages. The [earlier comparison notebook](notebooks/three_programme_rag_baseline.ipynb) records the first three-PDF and agent experiments.
+
+Open Jupyter with the repository root as the working directory. Install the notebook dependencies in its Python environment.
+
+```sh
+python -m pip install ipykernel ipywidgets pymupdf beautifulsoup4 nltk rank-bm25 sentence-transformers
+```
+
+Start Ollama locally. Pull the default model and the model used for the side-by-side comparison.
+
+```sh
+ollama pull qwen3:8b
+ollama pull qwen3:4b
+```
+
+Run the notebook from top to bottom. The first run may download multilingual E5 and the reranker and takes longer while it builds the local caches under `data/`. Saved notebook outputs show the benchmark from the cloud CPU. The local comparison uses no API key.
+
+
 > A Web Data Science course project proposed by BIP xTech: help students find understandable, verifiable answers in Politecnico di Milano documents.
 
 ## The idea in plain language
