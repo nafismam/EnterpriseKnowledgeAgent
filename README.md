@@ -8,6 +8,14 @@
 
 [Download the interactive demo](https://raw.githubusercontent.com/nafismam/EnterpriseKnowledgeAgent/main/demo/index.html) using **Save link as**, then open the HTML file in a browser to replay the tested examples. The replay works offline. Follow the setup below to ask your own questions through local Ollama.
 
+## Run the live chat in GitHub Codespaces
+
+[Open in Codespaces](https://codespaces.new/nafismam/EnterpriseKnowledgeAgent?quickstart=1). Choose a machine with at least four cores and 16 GB of RAM. Use an account with enough included Codespaces quota if you want to avoid hosting charges.
+
+After setup and the Qwen download finish, open the **Ports** tab and click the link for **Polimi Study Plan (8501)**. The forwarded port is private to your Codespace account. You can type new questions, and document questions use the Qwen3 8B model running inside the Codespace. The first document search also downloads the retrieval models and builds the indexes. Stop the Codespace when you finish to preserve your quota.
+
+If setup needs to be retried, run `bash .devcontainer/setup.sh` and then `bash .devcontainer/start.sh` from the repository root.
+
 ## Run the local chat webpage
 
 Use Python 3.12 and Ollama. On Windows, open PowerShell in the repository folder and run:
