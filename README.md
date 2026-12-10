@@ -1,5 +1,13 @@
 # Enterprise Knowledge Agent
 
+## Project demo
+
+**How many credits do I need to graduate?** The assistant asks which programme the student means. After **Architecture**, it returns **120 CFU** and cites page 7 of the Architecture regulations.
+
+**How many credits is Machine Learning in T2I, and when is it taught?** The assistant reads the course table and returns **5 CFU, second semester**, citing page 12 of the Computer Science regulations.
+
+[Download the interactive demo](https://raw.githubusercontent.com/nafismam/EnterpriseKnowledgeAgent/main/demo/index.html) using **Save link as**, then open the HTML file in a browser to replay the tested examples. The replay works offline. Follow the setup below to ask your own questions through local Ollama.
+
 ## Run the local chat webpage
 
 Use Python 3.12 and Ollama. On Windows, open PowerShell in the repository folder and run:

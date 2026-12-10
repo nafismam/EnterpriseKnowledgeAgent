@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polimi Study Plan · Project demo</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172f30; background: #f7f8f6; }
+* { box-sizing: border-box; }
+main { max-width: 760px; margin: auto; padding: 48px 20px; }
+h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 4rem); letter-spacing: -.055em; }
+p { line-height: 1.6; }
+a { color: #185e51; text-underline-offset: .2em; }
+.panel { background: white; border: 1px solid #d6e1d9; border-radius: 16px; padding: clamp(16px, 4vw, 28px); margin: 28px 0; }
+.panel h2 { margin-top: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; color: #18433a; background: #edf4ef; border: 1px solid #aebfb4; border-radius: 8px; padding: 10px 13px; cursor: pointer; }
+button[aria-pressed="true"], button:hover { color: white; background: #185e51; }
+button:focus-visible, a:focus-visible { outline: 3px solid #ad6300; outline-offset: 3px; }
+#transcript { margin-top: 20px; }
+.turn { border-top: 1px solid #d6e1d9; padding: 10px 0; }
+.turn p { margin: 4px 0; }
+.note { color: #47605b; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Polimi Study Plan</h1>
+<p>A local assistant for course credits, semesters and degree rules in three 2026/27 Polimi regulations PDFs.</p>
+<section class="panel" aria-labelledby="demo-heading">
+<h2 id="demo-heading">Try the assistant</h2>
+<p class="note">Choose an example to replay a tested conversation. The live chat runs locally with Ollama.</p>
+<div class="choices" id="choices">
+<button type="button" data-example="architecture" aria-pressed="true">Programme follow-up</button>
+<button type="button" data-example="course" aria-pressed="false">Course lookup</button>
+<button type="button" data-example="missing" aria-pressed="false">Missing evidence</button>
+</div>
+<div id="transcript" aria-live="polite">
+<div class="turn"><strong>Student</strong><p>How many credits do I need to graduate?</p></div>
+<div class="turn"><strong>Assistant</strong><p>Which programme do you mean?</p><p class="note">Asked for the programme.</p></div>
+<div class="turn"><strong>Student</strong><p>Architecture</p></div>
+<div class="turn"><strong>Assistant</strong><p>You need 120 credits (CFU).</p><p class="note">Searched the Architecture regulations.</p><a href="https://github.com/nafismam/EnterpriseKnowledgeAgent/blob/main/Course%20of%20Study%20Regulations%20Architecture.pdf">Architecture regulations, page 7</a></div>
+</div>
+</section>
+<p><strong>How it works.</strong> Python clarifies the programme or reads a matching course row. For rules, the app searches and reranks the PDF passages, then Qwen3 8B writes a cited answer.</p>
+<p><a href="https://github.com/nafismam/EnterpriseKnowledgeAgent#run-the-local-chat-webpage">Run the live chat</a> · <a href="https://github.com/nafismam/EnterpriseKnowledgeAgent/blob/main/rag_polimi.ipynb">Notebook and benchmark</a></p>
+</main>
+<script>
+const architecture = document.querySelector('#transcript').innerHTML;
+const repository = 'https://github.com/nafismam/EnterpriseKnowledgeAgent/blob/main/';
+const examples = {
+  architecture,
+  course: `<div class="turn"><strong>Student</strong><p>How many credits is Machine Learning in T2I, and when is it taught?</p></div>
+  <div class="turn"><strong>Assistant</strong><p>Machine Learning (097683) is worth 5 CFU and is taught in the second semester.</p><p class="note">Read a course table in the Computer Science and Engineering regulations.</p><a href="${repository}Course%20of%20Study%20Regulations.pdf">Computer Science regulations, page 12</a></div>`,
+  missing: `<div class="turn"><strong>Student</strong><p>What was my personal score on the Electrical Engineering admission assessment?</p></div>
+  <div class="turn"><strong>Assistant</strong><p>I couldn't find enough evidence in the loaded regulations.</p><p class="note">Searched the Electrical Engineering regulations.</p></div>`
+};
+document.querySelectorAll('[data-example]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelector('#transcript').innerHTML = examples[button.dataset.example];
+    document.querySelectorAll('[data-example]').forEach(choice => {
+      choice.setAttribute('aria-pressed', String(choice === button));
+    });
+  });
+});
+</script>
+</body>
+</html>
