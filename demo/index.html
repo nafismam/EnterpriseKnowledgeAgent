@@ -5,22 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polimi Study Plan · Project demo</title>
 <style>
-:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172f30; background: #f7f8f6; }
+:root {
+  color-scheme: light;
+  --heritage: #102C53;
+  --architecture: #FF8C8C;
+  --engineering: #4DC9FF;
+  --line: #dce3ed;
+  font-family: "Inter", system-ui, sans-serif;
+  color: #000000;
+  background: #f7f9fc;
+}
 * { box-sizing: border-box; }
-main { max-width: 760px; margin: auto; padding: 48px 20px; }
-h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 4rem); letter-spacing: -.055em; }
+body { margin: 0; border-top: 6px solid var(--heritage); }
+main { max-width: 760px; margin: auto; padding: clamp(32px, 8vw, 72px) 20px 44px; }
+h1, h2 { color: var(--heritage); }
+h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 3.75rem); letter-spacing: -.055em; line-height: 1.06; }
+h2 { font-size: 1.2rem; }
 p { line-height: 1.6; }
-a { color: #185e51; text-underline-offset: .2em; }
-.panel { background: white; border: 1px solid #d6e1d9; border-radius: 16px; padding: clamp(16px, 4vw, 28px); margin: 28px 0; }
-.panel h2 { margin-top: 0; }
+a { color: var(--heritage); text-underline-offset: .2em; }
+.panel { background: white; border: 1px solid var(--line); border-radius: 8px; padding: clamp(16px, 4vw, 28px); margin: 28px 0; }
+.panel h2 { margin: 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-button { font: inherit; color: #18433a; background: #edf4ef; border: 1px solid #aebfb4; border-radius: 8px; padding: 10px 13px; cursor: pointer; }
-button[aria-pressed="true"], button:hover { color: white; background: #185e51; }
-button:focus-visible, a:focus-visible { outline: 3px solid #ad6300; outline-offset: 3px; }
-#transcript { margin-top: 20px; }
-.turn { border-top: 1px solid #d6e1d9; padding: 10px 0; }
+button { font: inherit; font-size: .9rem; font-weight: 600; color: var(--heritage); background: white; border: 1px solid #aebbd0; border-radius: 4px; padding: 10px 13px; cursor: pointer; }
+button:hover { background: #edf2f8; }
+button[aria-pressed="true"] { color: white; border-color: var(--heritage); background: var(--heritage); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--heritage); outline-offset: 3px; }
+#transcript { margin-top: 22px; border-left: 4px solid var(--architecture); padding-left: 16px; }
+#transcript[data-area="engineering"] { border-color: var(--engineering); }
+.turn { border-top: 1px solid var(--line); padding: 11px 0; }
+.turn:first-child { border-top: 0; padding-top: 0; }
+.turn:last-child { padding-bottom: 0; }
+.turn strong { color: var(--heritage); font-size: .85rem; }
 .turn p { margin: 4px 0; }
-.note { color: #47605b; font-size: .9rem; }
+.note { color: #43516a; font-size: .9rem; }
+footer { border-top: 1px solid var(--line); padding-top: 12px; }
 </style>
 </head>
 <body>
@@ -42,11 +60,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ad6300; outline-offs
 <div class="turn"><strong>Assistant</strong><p>You need 120 credits (CFU).</p><p class="note">Searched the Architecture regulations.</p><a href="https://github.com/nafismam/EnterpriseKnowledgeAgent/blob/main/Course%20of%20Study%20Regulations%20Architecture.pdf">Architecture regulations, page 7</a></div>
 </div>
 </section>
-<p><strong>How it works.</strong> Python clarifies the programme or reads a matching course row. For rules, the app searches and reranks the PDF passages, then Qwen3 8B writes a cited answer.</p>
+<footer><p><strong>How it works.</strong> Python clarifies the programme or reads a matching course row. For rules, the app searches and reranks the PDF passages, then Qwen3 8B writes a cited answer.</p>
 <p><a href="https://github.com/nafismam/EnterpriseKnowledgeAgent#run-the-local-chat-webpage">Run the live chat</a> · <a href="https://github.com/nafismam/EnterpriseKnowledgeAgent/blob/main/rag_polimi.ipynb">Notebook and benchmark</a></p>
+</footer>
 </main>
 <script>
-const architecture = document.querySelector('#transcript').innerHTML;
+const transcript = document.querySelector('#transcript');
+const architecture = transcript.innerHTML;
 const repository = 'https://github.com/nafismam/EnterpriseKnowledgeAgent/blob/main/';
 const examples = {
   architecture,
@@ -57,7 +77,9 @@ const examples = {
 };
 document.querySelectorAll('[data-example]').forEach(button => {
   button.addEventListener('click', () => {
-    document.querySelector('#transcript').innerHTML = examples[button.dataset.example];
+    const example = button.dataset.example;
+    transcript.innerHTML = examples[example];
+    transcript.dataset.area = example === 'architecture' ? 'architecture' : 'engineering';
     document.querySelectorAll('[data-example]').forEach(choice => {
       choice.setAttribute('aria-pressed', String(choice === button));
     });
