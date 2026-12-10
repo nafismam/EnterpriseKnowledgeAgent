@@ -1,5 +1,20 @@
 # Enterprise Knowledge Agent
 
+## Run the local chat webpage
+
+Use Python 3.12 and Ollama. On Windows, open PowerShell in the repository folder and run:
+
+```powershell
+py -3.12 -m venv .venv-web
+.\.venv-web\Scripts\python.exe -m pip install -r requirements-web.txt
+ollama pull qwen3:8b
+.\.venv-web\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --theme.base light
+```
+
+Open [the local chat](http://127.0.0.1:8501) with Ollama running. The app builds its PDF cache automatically. The first question that needs document search can take longer while the retrieval models download and build their indexes. Qwen runs locally through Ollama.
+
+Try **How many credits do I need to graduate?**, then reply **Architecture**. The chat remembers the programme and cites the PDF page. The full **T2I Machine Learning** question demonstrates a direct table lookup. **New question** resets the conversation. The action line shows why the app asked for details or which lookup it used.
+
 ## Current Polimi notebook
 
 Start with [the project guide](presentations/Polimi%20RAG%20Project%20Guide.pdf) for the decisions, earlier experiments and measured improvements. The [main notebook](rag_polimi.ipynb) contains the implementation and all 40 paired answers. The [evaluation CSV](evaluation/polimi_questions.csv) contains the expected answers and source passages. The [earlier comparison notebook](notebooks/three_programme_rag_baseline.ipynb) records the first three-PDF and agent experiments.
