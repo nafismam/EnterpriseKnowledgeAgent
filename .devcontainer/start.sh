@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-log_dir="$HOME/.cache/polimi-chat"
+log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/polimi-chat"
 mkdir -p "$log_dir"
 
 if ! curl -fsS http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
