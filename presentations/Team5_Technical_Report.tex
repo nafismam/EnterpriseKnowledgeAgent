@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,xcolor,tikz,fancyhdr,needspace,float}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Enterprise Agent System}
+\fancyhead[R]{\small Team 5}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\panel}[2]{\par\medskip\noindent\fbox{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright
+  \textbf{#1}\par\smallskip #2}}\par\medskip}
+\newcommand{\src}[1]{\par\smallskip{\small\itshape #1}}
+\setlength{\fboxsep}{9pt}
+\begin{document}
+\begin{titlepage}
+\centering
+{\Large Politecnico di Milano\par}
+\vspace{0.4cm}
+{\large Web and Data Science\par}
+\vspace{0.2cm}
+Technical Report \textperiodcentered{} Academic Year 2026--2027\par
+\vfill
+{\Huge\bfseries Enterprise Agent System\par}
+\vspace{0.45cm}
+{\large A question-answering assistant for study plan regulations\par}
+\vspace{1.5cm}
+{\large\bfseries Team 5\par}
+\vspace{0.2cm}
+{\large Nafis Ismam\par}
+\vfill
+\end{titlepage}
+
+\section{Motivation and Research Question}
+When I first arrived at Politecnico di Milano, I found it difficult to put
+together my study plan. I could find the regulations, but I still had to work
+out which rules applied to my programme and track, how many credits I needed
+from each group, and whether certain courses could be taken together. A simple
+question could send me between a table, a note below it, and a rule several pages
+away. I chose this problem because I had to make decisions about my own courses
+while I was still learning how to read the regulations.
+
+One example is \emph{How many TABA courses do I have to take in T2A?} The
+regulation gives a minimum of 45 CFU from TABA and 55 CFU across TABA and TABB
+combined. It gives the requirement in credits. The source is in Italian, even
+though the student might ask in English. A useful answer has to preserve both
+minimums and tell the student where to check them.
+
+\textbf{Research question.} How reliably can a local assistant answer
+study-plan questions in English or Italian using three Politecnico di Milano
+regulations PDFs and cite the pages that support its answers?
+
+I started with Computer Science and Engineering and added two programmes to
+test whether one complete path could be reused. I wanted the student to ask in
+their own words, read a short answer, and check the cited regulation.
+
+\section{Data Sources and Chunking}
+\Needspace{15\baselineskip}
+\subsection{Data sources}
+The corpus contains three official study regulations for 2026--2027. Together
+they cover 112 PDF pages, with course tables, programme descriptions, and
+study-plan conditions in English and Italian.
+
+\begin{tabularx}{\linewidth}{@{}Y Y@{}}
+\toprule
+\textbf{Item} & \textbf{Setting} \\
+\midrule
+Computer Science and Engineering & 50 PDF pages \\
+Electrical Engineering & 16 PDF pages \\
+Architecture & 46 PDF pages \\
+Searchable collection & 1,191 chunks, including 1,005 detected course rows \\
+Source metadata & Document, programme, year, section and PDF page, with a track where recognized \\
+\bottomrule
+\end{tabularx}
+
+The terminology overlaps across documents. Credits can refer to a course,
+an elective group, or an entire degree. Programme and source metadata help
+the assistant search the appropriate material and provide a citation.
+
+\subsection{From PDF pages to searchable passages}
+The pipeline uses smaller pieces of text called \emph{chunks}. Course tables
+need special handling because a title, credit value, and semester can occupy
+separate cells. A rule or prose paragraph can preserve useful relationships
+in its original wording. The boxes show examples of the information made
+available to search.
+
+\panel{Example 1 \enspace Course table row}{
+\textbf{Selected PDF cells}\quad 052795 \enspace $\vert$ \enspace Strategy \&
+Marketing \enspace $\vert$ \enspace 10.0 CFU\par
+\hspace*{1em}$\downarrow$\enspace Keep the title, code, and credit information together\par
+\textbf{Fields from the indexed row}\quad Code: 052795 \enspace $\vert$
+\enspace Teaching Name: STRATEGY \& MARKETING \enspace $\vert$
+\enspace CFU: 10.0 [1.0 ].
+\src{Computer Science and Engineering regulations, PDF page 13.}}
+
+\panel{Example 2 \enspace Study-plan rule}{
+\textbf{Searchable rule excerpt}\quad almeno 55 cfu complessivi nei Gruppi TABA
+e TABB, di cui almeno 45 cfu dal gruppo TABA\par
+The 45 CFU minimum from TABA is part of the 55 CFU combined minimum. Keeping
+both in the same chunk makes that relationship available to the model.
+\src{Computer Science and Engineering regulations, T2A, PDF page 40.}}
+
+\panel{Example 3 \enspace Prose paragraph}{
+\textbf{Searchable passage excerpt}\quad To obtain a Master's Degree,
+students must acquire 120 credits (CFU), complete the mandatory curricular
+internship, and pass the final exam.\par
+One passage can support all three parts of the answer.
+\src{Architecture regulations, PDF page 7.}}
+
+\subsubsection*{What changed after checking extraction}
+The first extraction read the 10.0 CFU cell for Accounting, Finance \& Control
+as \texttt{100} with the decimal point on another line. Reading the text by
+its position inside the cell recovered 10.0. In a separate test, the initial
+search for Strategy \& Marketing found its title without its credits. The
+checked course record moved to the top once it was added. These checks cover
+specific records and detected rows. A different PDF layout still needs its
+own checks.
+
+\Needspace{14\baselineskip}
+\section{Methods}
+I used retrieval-augmented generation (RAG). Retrieval finds candidate
+passages and generation uses those passages to write a cited answer.
+Figure~\ref{fig:pipeline} separates index preparation from question answering.
+
+
+
+\textbf{Scope and hybrid retrieval.} Programme names and recognized track
+codes help limit the eligible records. BM25 finds exact terms. Multilingual
+E5 turns each chunk into a normalized vector using the
+\texttt{passage:} prefix. The notebook caches these vectors together as a
+local NumPy matrix in an \texttt{.npy} file. This matrix is the vector store
+for the prototype. At question time, E5 uses the \texttt{query:} prefix to
+create a normalized query vector. The notebook scores it against the eligible
+passage vectors using dot products, which equal cosine similarity for unit
+vectors. Reciprocal Rank Fusion (RRF) then combines the semantic and BM25
+rankings.
+
+\textbf{Reranking and generation.} A cross-encoder
+(\texttt{BAAI/bge-reranker-v2-m3}) scores 20 candidates against the question,
+and the five strongest passages go to Qwen on the RAG path. Qwen runs locally through
+Ollama. The prompt asks it to use the supplied evidence, respond in the
+student's language, and identify supporting excerpts. Python resolves those
+references to a PDF and page.
+
+\textbf{Agent clarification.} The agent asks which programme the student means
+when it needs that detail. It stores the question and uses the reply to resume
+the search. A simple course lookup can use the extracted row directly. With insufficient evidence, the answer can explicitly abstain.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=3pt,align=center,
+    minimum height=9mm,font=\small,inner sep=3pt},
+  flow/.style={-{Latex[length=2mm]},semithick}
+]
+\node[anchor=west,font=\bfseries\small] at (0,0.65) {A. Build the indexes};
+\node[box,text width=21mm] (pdf) at (1.3,-0.1) {Three PDFs};
+\node[box,text width=35mm] (chunks) at (5.0,-0.1) {Extract chunks\\Add source metadata};
+\node[box,text width=32mm] (idx) at (9.3,0.18) {BM25\\keyword index};
+\node[box,text width=32mm] (vec) at (9.3,-1.02) {E5 vectorization\\Embed each chunk};
+\node[box,text width=25mm] (store) at (13.5,-1.02) {Vector store\\NumPy .npy};
+\draw[flow] (chunks.east) -- ++(0.55,0) |- (idx.west);
+\draw[flow] (chunks.east) -- ++(0.55,0) |- (vec.west);
+\draw[flow] (vec) -- (store);
+\draw[flow] (pdf) -- (chunks);
+\node[anchor=west,font=\bfseries\small] at (0,-2.05) {B. Answer a question};
+\node[box,text width=20mm] (q) at (1.2,-3.15) {Student question};
+\node[box,text width=21mm] (scope) at (3.85,-3.15) {Resolve scope};
+\node[box,text width=28mm] (bm) at (7.2,-2.7) {BM25 search};
+\node[box,text width=28mm] (e5) at (7.2,-3.9) {E5 query vector\\Search cached\newline vectors};
+\node[box,text width=19mm] (rrf) at (10.6,-3.15) {RRF + rerank};
+\node[box,text width=24mm] (llm) at (13.5,-3.15) {Qwen3 8B\\Cited answer};
+\node[box,text width=32mm] (ask) at (3.85,-5.0)
+    {Ask for programme\\Resume the query};
+\draw[flow] (q) -- (scope);
+\draw[flow] (scope.east) -- ++(0.35,0) |- (bm.west);
+\draw[flow] (scope.east) -- ++(0.35,0) |- (e5.west);
+\draw[flow] (bm.east) -- ++(0.4,0) |- (rrf.west);
+\draw[flow] (e5.east) -- ++(0.4,0) |- (rrf.west);
+\draw[flow] (rrf) -- (llm);
+\draw[flow,dashed] (scope.south west) -- (ask.north west);
+\draw[flow,dashed] (ask.north east) -- (scope.south east);
+\end{tikzpicture}
+\caption{E5 vectorizes the passages when building the index and the question at
+query time. The semantic search scores the question against the cached
+passage vectors. The dashed path shows the agent's clarification step.}
+\label{fig:pipeline}
+\end{figure}
+
+\Needspace{9\baselineskip}
+\section{Evaluation}
+\Needspace{17\baselineskip}
+\subsection{Questions and reference evidence}
+The benchmark contains 40 questions across the three programmes. For each
+answerable question, the evaluation file records an expected answer and an
+annotated passage from the regulations. The five questions about personal
+records test whether the assistant declines to answer when the regulations
+cannot supply the information.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}Y r@{}}
+\toprule
+\textbf{Question coverage} & \textbf{Count} \\
+\midrule
+Computer Science and Engineering & 24 \\
+Architecture & 8 \\
+Electrical Engineering & 8 \\
+\midrule
+English / Italian & 21 / 19 \\
+Answerable & 35 \\
+Abstention cases & 5 \\
+Total & 40 \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{How each stage was checked}
+\textbf{Retrieval.} I measured recall@5 on the 35 answerable questions. A
+question counts as a hit when its annotated passage appears in the first
+five results. The five abstention questions have no expected passage.
+A separate three-question development pilot checked the first result only.
+Whether a reply includes every requested fact is assessed separately.
+
+\textbf{Answer generation.} The 4B and 8B models received the same passages
+in the paired benchmark. The notebook's automatic checks look for expected
+facts and source references. An alternate valid citation can be flagged,
+and passing the automatic checks does not replace reading the answer against
+the PDF. I also compared median generation time on the cloud CPU and checked
+whether each model declined the five personal-record questions.
+
+\textbf{Agent.} I checked whether the assistant could ask for a missing
+programme, remember the question, and give a cited answer after the follow-up.
+A direct course question tested whether the system could proceed without
+unnecessary clarification.
+
+\textbf{Faithfulness evaluation.} The RAGAS inputs were each
+question, its generated answer, and the exact passages sent to the model.
+The score checks support for the claims the answer makes. Answer completeness can be assessed separately by checking all requested
+facts, units, and conditions against the PDF.
+
+\Needspace{18\baselineskip}
+\section{Results and Error Analysis}
+\subsection{Retrieval results}
+{\small
+\begin{tabularx}{\linewidth}{@{}Y r r@{}}
+\toprule
+\textbf{Method} & \textbf{Recall@5} & \textbf{Percentage} \\
+\midrule
+BM25 & 30/35 & 85.7\% \\
+Multilingual E5 & 27/35 & 77.1\% \\
+Combined rankings (RRF) & 32/35 & 91.4\% \\
+RRF with scope filtering & 33/35 & 94.3\% \\
+Scoped RRF with reranking & 35/35 & 100.0\% \\
+\bottomrule
+\end{tabularx}}
+
+In the preliminary three-question pilot, BM25 found 3/3 expected rules at
+rank one and E5 found 2/3. In the 40-question benchmark, fusing the two
+rankings recovered two more answerable cases than BM25 alone. Scope
+filtering recovered one more. Reranking moved the two remaining annotated
+passages into the top five. The resulting 35/35 reflects how often the
+annotated passage was available to the answer model on this benchmark.
+
+\Needspace{10\baselineskip}
+\subsection{Answer Quality: Qwen3 Model Comparison}
+{\small
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+\textbf{Model} & \textbf{Automatic passes} & \textbf{Abstentions passed} &
+\textbf{Median generation} \\
+\midrule
+Qwen3 4B & 7/35 & 5/5 & 15.48 s \\
+Qwen3 8B & 29/35 & 5/5 & 29.42 s \\
+\bottomrule
+\end{tabularx}}
+
+The 8B model passed more cases on the same passages, with a longer median
+generation time on the benchmark CPU. For answerable questions, 4B returned
+\texttt{NOT FOUND} 24 times and 8B three times. The automated checks measure expected facts and source references.
+A full manual review would also check whether a different citation supports
+the answer and whether it preserves every condition.
+
+\textbf{A failure I could trace to generation.} In an early 4B test, I
+placed the correct TABA credit rule last among three retrieved passages. The
+reply used a neighbouring rule and claimed the student needed \emph{at least
+three} TABA courses. The source allowed \emph{at most three} from a specific
+list of five. Both passages appeared in the prompt. A page-only check would miss
+the mistake because both rules were on page 40.
+
+The 8B workflow also gave an Architecture answer with the three required
+facts: 120 CFU, the mandatory curricular internship, and the final exam.
+It cited page 7. This qualitative example and the early TABA stress test show
+different behaviours. The paired table holds the retrieved evidence constant.
+
+\Needspace{11\baselineskip}
+\subsection{RAGAS Faithfulness}
+{\small
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+\textbf{Model} & \textbf{Answered} & \textbf{Replies scored} & \textbf{Mean} \\
+\midrule
+Qwen3 4B & 11/35 & 6/11 & 0.917 \\
+Qwen3 8B & 32/35 & 14/32 & 0.964 \\
+\bottomrule
+\end{tabularx}}
+
+The table reports the subset scored before the local evaluation stopped.
+The answered column uses all 35 answerable questions. The coverage column
+uses the substantive replies from each model. On the five questions scored
+for both models, both averaged 0.900. Qwen3 8B judged both generators,
+including its own replies. The means in the table cover different subsets.
+
+Faithfulness measures whether the claims a reply makes are supported by the
+retrieved passages. A reply can score well while omitting the 55 CFU combined
+requirement in an answer about TABA and TABB. The full manual review and
+RAGAS Factual Correctness were outside the completed evaluation.
+
+\Needspace{12\baselineskip}
+\subsection{Agent behaviour}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+\textbf{Turn} & \textbf{Observed interaction} \\
+\midrule
+Student & How many credits do I need to graduate? \\
+Assistant & Which programme do you mean? \\
+Student & Architecture \\
+Assistant & The retest returned 120 CFU, citing the Architecture regulations, PDF page 7. \\
+\bottomrule
+\end{tabularx}
+
+In the first two-turn test, the system remembered the question and filtered
+the search correctly, but Qwen still declined. Adding the confirmed
+programme to the original query as well as applying the filter fixed this
+example on a fresh Ollama retest. The agent's job was to obtain the missing
+programme and preserve the original question.
+
+\section{Limitations, Future Improvements, and Conclusion}
+\subsection{Limitations}
+The corpus covers three programmes and one academic year. The benchmark is
+small and emphasizes questions whose evidence can be checked in specific
+rows or sections. New table layouts can break extraction and a valid
+citation can accompany an incorrect or incomplete answer. The recorded
+latencies apply to the CPU and configuration used for the benchmark.
+
+\subsection{Future Improvements: From Prototype to Enterprise Agent}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}Y@{}}
+\toprule
+\textbf{Stage} & \textbf{Implementation and verification} \\
+\midrule
+Document catalogue & Register sources by programme and year. Keep earlier
+versions available. Test questions with different answers across years. \\
+Agent actions & Clarify missing scope, retrieve official rules, compare
+versions, and route unresolved cases to staff. Test multi-turn questions and
+cases where clarification is unnecessary. \\
+Service and monitoring & Make indexing repeatable and log evidence IDs,
+document versions, and latency. Rerun retrieval and answer evaluations when
+a document or model changes. \\
+Internal deployment & Apply user and document permissions before retrieving
+internal records. Keep record changes subject to staff approval. Test that
+users only receive evidence they are entitled to see. \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Conclusion}
+The workflow was first tested on one programme and then applied to three. Each programme supplies its own
+rules, but the same search, ranking, generation, and citation path works
+across the collection. Reranking brought expected evidence into the top
+five for all 35 answerable questions in the benchmark. On the paired
+comparison, Qwen3 8B passed 29 of 35 automated answer checks. The
+Architecture follow-up also showed that the agent could complete a request
+after obtaining missing information. Adding a fourth programme would test the next concrete
+step toward a larger service: register its regulations, inspect the extracted
+chunks, and measure its results alongside those of the original programmes.
+
+\end{document}
