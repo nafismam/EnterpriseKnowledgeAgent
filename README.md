@@ -6,30 +6,26 @@
 
 **How many credits is Machine Learning in T2I, and when is it taught?** The assistant reads the course table and returns **5 CFU, second semester**, citing page 12 of the Computer Science regulations.
 
-[Download the interactive demo](https://raw.githubusercontent.com/nafismam/EnterpriseKnowledgeAgent/main/demo/index.html) using **Save link as**, then open the HTML file in a browser to replay the tested examples. The replay works offline. Follow the setup below to ask your own questions through local Ollama.
+## Run the terminal chatbot
 
-## Run the live chat in GitHub Codespaces
-
-[Open in Codespaces](https://codespaces.new/nafismam/EnterpriseKnowledgeAgent?quickstart=1). Choose a machine with at least four cores and 16 GB of RAM. Use an account with enough included Codespaces quota if you want to avoid hosting charges.
-
-After setup and the Qwen download finish, open the **Ports** tab and click the link for **Polimi Study Plan (8501)**. The forwarded port is private to your Codespace account. You can type new questions, and document questions use the Qwen3 8B model running inside the Codespace. The first document search also downloads the retrieval models and builds the indexes. Stop the Codespace when you finish to preserve your quota.
-
-If setup needs to be retried, run `bash .devcontainer/setup.sh` and then `bash .devcontainer/start.sh` from the repository root.
-
-## Run the local chat webpage
-
-Use Python 3.12 and Ollama. On Windows, open PowerShell in the repository folder and run:
+Install Python 3.12 and Ollama. On Windows, open PowerShell in the repository
+folder and run:
 
 ```powershell
-py -3.12 -m venv .venv-web
-.\.venv-web\Scripts\python.exe -m pip install -r requirements-web.txt
+py -3.12 -m venv .venv-chat
+.\.venv-chat\Scripts\python.exe -m pip install -r requirements-chat.txt
 ollama pull qwen3:8b
-.\.venv-web\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --theme.base light
+.\.venv-chat\Scripts\python.exe chatbot.py
 ```
 
-Open [the local chat](http://127.0.0.1:8501) with Ollama running. The app builds its PDF cache automatically. The first question that needs document search can take longer while the retrieval models download and build their indexes. Qwen runs locally through Ollama.
+If your existing Python environment already has the dependencies, run
+`python chatbot.py`. The chat uses local Ollama. The shared chat service
+is available as `webapp.chat.PolimiChat` for a future website interface.
 
-Try **How many credits do I need to graduate?**, then reply **Architecture**. The chat remembers the programme and cites the PDF page. The full **T2I Machine Learning** question demonstrates a direct table lookup. **New question** resets the conversation. The action line shows why the app asked for details or which lookup it used.
+Ask in English or Italian. If the agent needs your programme or a course code,
+reply with that detail in the same session. Use `/new` to clear the conversation
+and `/quit` to exit. The first question that needs full retrieval can take
+longer while the local models load.
 
 ## Current Polimi notebook
 

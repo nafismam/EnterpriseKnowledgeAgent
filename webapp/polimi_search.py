@@ -470,6 +470,7 @@ def lookup_course(question, scope, selected_code=None):
     ))
     return {
         "answer": f"{title} ({code}) — {', '.join(facts)}.",
+        "course_code": code,
         "sources": [{"number": 1, "pdf": record["pdf"], "page": record["page"],
                      "section": record["section_title"]}],
         "error": "",

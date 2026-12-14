@@ -1,10 +1,14 @@
 """Handle one turn of the regulations chat."""
 
+import re
 from urllib.error import URLError
 
 
 def new_conversation():
-    return {"programme": None, "pending_question": None, "course_codes": []}
+    return {
+        "programme": None, "pending_question": None, "course_codes": [],
+        "tracks": set(), "last_course": None,
+    }
 
 
 def clarification(message, action):
@@ -12,7 +16,14 @@ def clarification(message, action):
 
 
 def respond(message, state, question_scope, programme_names, lookup_course, search):
-    """Use a browser session's context and choose the next action."""
+    """Choose the next action using this session's programme and course context."""
+    follow_up = message.casefold().rstrip("? .")
+    field = re.fullmatch(
+        r"(?:and )?(?:when is it (?:taught|offered)|in which semester is it taught|what about the semester)",
+        follow_up,
+    )
+    if state["last_course"] and field:
+        message = f"In which semester is {state['last_course']} taught"
     scope = question_scope(message)
     pending = state["pending_question"]
     programme = state["programme"]
@@ -20,9 +31,10 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
     selected_code = None
 
     if course_codes:
-        if message not in course_codes:
+        code_reply = re.fullmatch(r"(?:course code |code |codice )?(\d{6})[.!]?", message, re.I)
+        if code_reply is None or code_reply[1] not in course_codes:
             return clarification("Please choose a course code: " + ", ".join(course_codes), "Asked for the course code.")
-        selected_code = message
+        selected_code = code_reply[1]
         scope = question_scope(pending)
     elif len(scope["programmes"]) == 1:
         programme = next(iter(scope["programmes"]))
@@ -32,8 +44,14 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
     if programme is None:
         if pending is None:
             state["pending_question"] = message
+            state["last_course"] = None
         options = ", ".join(programme_names)
         return clarification(f"Which programme do you mean? {options}.", "Asked for the programme.")
+
+    label = message.casefold().rstrip(" .!?")
+    if pending is None and label in programme_names[programme]:
+        state.update(programme=programme, tracks=set(), last_course=None)
+        return clarification(f"What would you like to know about {programme}?", "Selected the programme.")
 
     scope["programmes"] = {programme}
     question = pending or message
@@ -43,7 +61,11 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
         if programme == "Computer Science and Engineering":
             scope["tracks"] = scope["tracks"] or original_scope["tracks"]
 
+    if programme == "Computer Science and Engineering" and programme == state["programme"]:
+        scope["tracks"] = scope["tracks"] or state["tracks"]
     state["programme"] = programme
+    state["tracks"] = scope["tracks"] if programme == "Computer Science and Engineering" else set()
+    state["last_course"] = None
     reply = lookup_course(question, scope, selected_code)
     if reply is not None and "course_codes" in reply:
         state["pending_question"] = question
@@ -62,6 +84,7 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
                                  "Tried to search the regulations.")
         action = f"Searched the {programme} regulations."
     else:
+        state["last_course"] = reply.get("course_code")
         action = f"Read a course table in the {programme} regulations."
 
     state.update(pending_question=None, course_codes=[])
