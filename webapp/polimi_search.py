@@ -477,6 +477,35 @@ def lookup_course(question, scope, selected_code=None):
     }
 
 
+def numeric_values(text):
+    """Match printed numbers, treating 10,0 and 10.0 as 10."""
+    values = set()
+    for number in re.findall(r"(?<!\d)\d+(?:[.,]\d+)?(?!\d)", text):
+        whole, _, fraction = number.replace(",", ".").partition(".")
+        fraction = fraction.rstrip("0")
+        whole = whole.lstrip("0") or "0"
+        values.add(f"{whole}.{fraction}" if fraction else whole)
+    return values
+
+
+def check_numeric_citations(result, records):
+    """Keep a model's numeric claims only when its cited text contains the values."""
+    if result["error"] or result["answer"] == "NOT FOUND":
+        return result
+
+    answer = re.sub(r"\[\d+\]", "", result["answer"])
+    answer = re.sub(r"(?m)^\s*\d+[.)]\s+", "", answer)
+    evidence_numbers = set()
+    for source in result["sources"]:
+        record = records[source["number"] - 1]
+        evidence_numbers.update(numeric_values(record["text"]))
+        evidence_numbers.update(numeric_values(record["context"]))
+
+    if numeric_values(answer) <= evidence_numbers:
+        return result
+    return {**result, "answer": "", "sources": [], "error": "unsupported_numeric_citation"}
+
+
 def answer_demo_question(question, scope):
     # Reuse the same retrieval and generation functions as the benchmark.
     query_vector = embedding_model.encode(
@@ -492,7 +521,8 @@ def answer_demo_question(question, scope):
     passages = []
     for position in positions:
         passages.append(chunks[position])
-    return generate_cited_answer(question, passages)
+    answer = generate_cited_answer(question, passages)
+    return check_numeric_citations(answer, passages)
 
 
 _search_lock = RLock()

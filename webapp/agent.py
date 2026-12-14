@@ -88,6 +88,8 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
         action = f"Read a course table in the {programme} regulations."
 
     state.update(pending_question=None, course_codes=[])
+    if reply["error"] == "unsupported_numeric_citation":
+        return clarification("I couldn't verify all the numbers from the cited passages.", action)
     if reply["error"]:
         return clarification("I couldn't verify the model's reply.", action)
     if reply["answer"] == "NOT FOUND":
