@@ -17,6 +17,7 @@ import pymupdf
 
 from .agent import PROGRAMME_ALIASES
 from .course_groups import group_name, lookup_group, requested_groups
+from .credit_rules import credit_minimums, lookup_credit_minimum
 from nltk.stem.snowball import SnowballStemmer
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
@@ -251,6 +252,9 @@ def question_scope(question):
         if groups:
             programmes = {record["programme"] for record in chunks if group_name(record) in groups}
 
+    if not programmes:
+        programmes = {row["programme"] for row, _ in credit_minimums(question, chunks)}
+
     years = set()
     for start, end in re.findall(r"\b(20\d{2})\s*[/–-]\s*(20\d{2}|\d{2})\b", question):
         years.add(f"{start}/{end[-2:]}")
@@ -445,6 +449,12 @@ def course_request(question):
 def lookup_course(question, scope, selected_code=None):
     """Answer only when eligible PDF rows agree on all requested fields."""
     if selected_code is None:
+        rule_reply = lookup_credit_minimum(
+            question, (chunks[index] for index in eligible_indices(chunks, scope)),
+            scope.get("language", "EN"),
+        )
+        if rule_reply is not None:
+            return rule_reply
         group_reply = lookup_group(
             question, chunks, (chunks[index] for index in eligible_indices(chunks, scope)),
             scope.get("language", "EN"),

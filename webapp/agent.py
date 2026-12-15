@@ -35,6 +35,20 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
         code = state["last_course"]
         message = f"In quale semestre si tiene {code}" if italian_follow_up else f"In which semester is {code} taught"
     scope = question_scope(message)
+    # An opening topic switch names the target of the follow-up. Later
+    # references to other programmes may only be points of comparison.
+    topic = re.match(
+        r"^(?:and\s+)?(?:what about|how about|e per|per quanto riguarda)"
+        r"\s+([^?!:.,]+)[?!:.,](?:\s|$)",
+        message,
+        re.I,
+    )
+    focus = question_scope(topic[1]) if topic else None
+    if focus and len(focus["programmes"]) == 1:
+        scope["programmes"] = focus["programmes"]
+        scope["tracks"] = focus["tracks"] or scope["tracks"]
+    else:
+        focus = None
     pending = state["pending_question"]
     original_scope = question_scope(pending) if pending else scope
     language = original_scope["language"]
@@ -93,7 +107,7 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
 
     if reply is None:
         search_question = question
-        if programme not in question_scope(question)["programmes"]:
+        if focus or programme not in question_scope(question)["programmes"]:
             label = say("Programme", "Corso di laurea")
             search_question = f"{question} {label}: {programme}."
         try:
