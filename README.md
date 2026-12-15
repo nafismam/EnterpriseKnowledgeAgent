@@ -2,6 +2,8 @@
 
 ## Project demo
 
+[Follow the tested website presentation script](presentations/chat-demo-notes.md#website-presentation-sequence).
+
 **How many credits do I need to graduate?** The assistant asks which programme the student means. After **Architecture**, it returns **120 CFU** and cites page 7 of the Architecture regulations.
 
 **How many credits is Machine Learning in T2I, and when is it taught?** The assistant reads the course table and returns **5 CFU, second semester**, citing page 12 of the Computer Science regulations.

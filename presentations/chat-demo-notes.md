@@ -1,5 +1,23 @@
 # Polimi assistant demo
 
+## Website presentation sequence
+
+Start Ollama, run `python website.py` from the repository folder, and open
+[the local chatbot](http://127.0.0.1:8765). Click **New chat**. The following
+sequence was tested in the browser against the local PDFs and Qwen3 8B.
+
+| Type this | Expected behaviour |
+|---|---|
+| How many credits do I need to graduate, and how many of those are for the thesis? | The assistant asks which programme you mean. |
+| CS | The assistant resumes the question and returns 120 ECTS total, including 20 for thesis preparation and the final exam. It cites Computer Science PDF pages 9 and 46. |
+| For T2A, state both minimum credit requirements for TABA and TABA plus TABB. | At least 45 CFU from TABA and at least 55 CFU across TABA and TABB combined, citing page 40. |
+| List the courses in TABA. | 19 distinct course codes and titles, citing pages 19 and 20. This turn uses the course tables directly. |
+
+Rehearse the same wording and programme replies once on the presentation
+computer. The two fresh Qwen replies took about 113 and 71 seconds on the
+cloud CPU. Repeating the successful requests locally can reuse the saved
+answers. The course listing was effectively instant.
+
 ## Show the programme follow-up
 
 Open the notebook in Jupyter or VS Code with Ollama running. Run the cells above **Ask the Polimi assistant**, then run the chat cell.
