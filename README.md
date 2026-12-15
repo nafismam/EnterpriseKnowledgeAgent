@@ -1,240 +1,57 @@
 # Enterprise Knowledge Agent
 
-## Project demo
+When I arrived at Politecnico di Milano, even a simple question about my study plan could send me through several tables and pages of rules. I built this local chatbot for my Web and Data Science project so students can ask those questions in English or Italian and check the answer against the original PDF.
 
-[Follow the tested website presentation script](presentations/chat-demo-notes.md#website-presentation-sequence).
+The app covers the 2026/27 regulations for Computer Science and Engineering, Architecture, and Electrical Engineering. If a question leaves out the programme, the chat can ask you to choose one and then pick up where you left off.
 
-**How many credits do I need to graduate?** The assistant asks which programme the student means. After **Architecture**, it returns **120 CFU** and cites page 7 of the Architecture regulations.
+## Run it locally
 
-**How many credits is Machine Learning in T2I, and when is it taught?** The assistant reads the course table and returns **5 CFU, second semester**, citing page 12 of the Computer Science regulations.
+You’ll need Python and [Ollama](https://ollama.com/download). Clone the repo, then open a terminal in the project folder. I use a virtual environment for the Python dependencies.
 
-## Run the local chat website
+```sh
+git clone https://github.com/nafismam/EnterpriseKnowledgeAgent.git
+cd EnterpriseKnowledgeAgent
+python -m venv .venv
+```
 
-Open the repository folder with your Python environment active. Start Ollama
-and check `ollama list` for `qwen3:8b`. Install the website dependencies,
-pull the model if it is missing, and launch the site.
+Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell. With Ollama running, install the dependencies and start the website.
 
-```powershell
+```sh
 python -m pip install -r requirements-chat.txt
 ollama pull qwen3:8b
 python website.py
 ```
 
-Open [the local chat](http://127.0.0.1:8765). Ask in English or Italian. The
-agent understands programme replies such as `CS`, `Computer`, `Arch`, and
-`Electrical`. Choose **New chat** for a fresh conversation or select an
-earlier thread from **History**. Chats and agent context are saved in
-`data/web_chat.sqlite3` and restored in the same browser profile. The first
-generated answer may need to download the retrieval models. Source links
-open the local PDFs at the cited page.
+Open [the chat](http://127.0.0.1:8765). The first question that uses document search may take a while because the app downloads the embedding model and reranker and builds the local indexes. Generation runs on your machine, so response time depends on your hardware. Chat history stays in the local `data/web_chat.sqlite3` file and is restored in the same browser profile.
 
-For questions that need interpretation, the chatbot can give a cited partial
-answer and identify what it could not verify. When a question is ambiguous or
-only related evidence is available, the chat can offer clickable follow-up
-questions. A clear question without useful evidence receives an abstention.
+## Questions to try
 
-For course-group tables, you can count distinct course codes or list courses
-with exact credit and semester filters. Try “How many distinct courses are
-listed in TABA for T2A in 2026/27?” or “List the TABA courses worth 5 CFU in
-the second semester.” The assistant reads the extracted tables and cites
-the pages used, without calling Ollama. Requirements about how many courses
-students must take are handled through the regulations search.
+- **How many credits do I need to graduate?** Pick **Architecture** when the chat asks for a programme. It resumes the original question and links to the regulation page.
+- **What are the TABA and TABB credit minimums for T2A?** This tests whether the answer preserves both credit requirements.
+- **List the TABA courses worth 5 CFU in the second semester.** This uses the extracted course tables directly.
 
-## Current Polimi notebook
+The [demo notes](presentations/chat-demo-notes.md#website-presentation-sequence) have a longer conversation you can follow.
 
-**Technical report.** [Final PDF](presentations/Team5_Technical_Report.pdf) and [LaTeX source](presentations/Team5_Technical_Report.tex). The report uses the 40-question benchmark. The [RAGAS snapshot](evaluation/ragas_faithfulness_snapshot.csv) contains the completed Faithfulness scores with partial coverage.
+## How I built it
 
-Start with [the project guide](presentations/Polimi%20RAG%20Project%20Guide.pdf) for the decisions, earlier experiments and measured improvements. The [main notebook](rag_polimi.ipynb) contains the implementation and all 40 paired answers. The [evaluation CSV](evaluation/polimi_questions.csv) contains the expected answers and source passages. The [earlier comparison notebook](notebooks/three_programme_rag_baseline.ipynb) records the first three-PDF and agent experiments.
+I used PyMuPDF to extract text and tables while keeping the programme, academic year, and page with each passage. BM25 matches exact terms such as course codes. Multilingual E5 helps with different wording and English questions about Italian passages. I combine the two rankings and rerank the candidates before passing the strongest evidence to **Qwen3 8B** through Ollama. Some course lookups can answer straight from the tables.
 
-Open Jupyter with the repository root as the working directory. Install the notebook dependencies in its Python environment.
+The chat can show what it found, say what it couldn’t verify, and offer follow-up questions. I still check consequential answers against the cited page. During testing, one reply confused a limit of three courses from a specific list with a TABA requirement, even though its citation pointed to the right page.
+
+## Notebook and results
+
+On my 40-question benchmark, the final retriever found the expected passage in the top five for **35 of 35 answerable questions**. Given the same passages, **Qwen3 8B** passed the automated answer checks on **29 of 35**, compared with **7 of 35** for **Qwen3 4B**. These figures apply to the three programmes and questions in this benchmark.
+
+- [Technical report](presentations/Team5_Technical_Report.pdf)
+- [Main notebook](rag_polimi.ipynb)
+- [Benchmark questions and expected evidence](evaluation/polimi_questions.csv)
+- [RAGAS faithfulness scores for the evaluated subset](evaluation/ragas_faithfulness_snapshot.csv)
+
+To rerun the comparison, start Jupyter with the repository root as the working directory. Install the notebook dependencies in its Python environment and pull the smaller model in addition to `qwen3:8b`.
 
 ```sh
 python -m pip install ipykernel ipywidgets pymupdf beautifulsoup4 nltk rank-bm25 sentence-transformers
-```
-
-Start Ollama locally. Pull the default model and the model used for the side-by-side comparison.
-
-```sh
-ollama pull qwen3:8b
 ollama pull qwen3:4b
 ```
 
-Run the notebook from top to bottom. The first run may download multilingual E5 and the reranker and takes longer while it builds the local caches under `data/`. Saved notebook outputs show the benchmark from the cloud CPU. The local comparison uses no API key.
-
-
-> A Web Data Science course project proposed by BIP xTech: help students find understandable, verifiable answers in Politecnico di Milano documents.
-
-## The idea in plain language
-
-Imagine a student asking: **“Which documents do I need to apply?”**
-
-Our assistant searches a small collection of official university sources, finds the relevant passages, and explains the answer with citations. If the sources do not answer the question, it should say so. If documents disagree or apply to different academic years, it should make that clear.
-
-This is a **planned course project**. This repository currently contains the project description, not a working application. The document collection and final technology choices have not been selected yet.
-
-## Keep the project manageable
-
-The recommended starting scope is **admissions and enrolment for one programme and one academic year**, subject to finding enough public official material. DSU scholarship rules or study-plan rules for one programme are alternative scopes.
-
-Start with five documents and ten manually checked questions. Expand only after the first version works. Official HTML pages are useful alongside PDFs.
-
-The goal is a small, well-evaluated assistant. Training a language model, covering the entire university, and building multiple agents are outside the initial scope.
-
-## How it works
-
-There are two workflows: preparing the sources and answering questions.
-
-```mermaid
-flowchart TD
-    subgraph Preparation[1. Prepare the knowledge base]
-        A[Official PDFs and web pages] --> B[Extract and clean text]
-        B --> C[Split into passages called chunks]
-        C --> D[Keep URLs, pages, programme and academic year]
-        D --> E[Build searchable indexes]
-    end
-    subgraph Answering[2. Answer a question]
-        F[Student asks a question] --> G[Search relevant passages]
-        E --> G
-        G --> H[Check whether evidence is sufficient and applicable]
-        H --> I[Answer with citations or explain missing evidence]
-    end
-```
-
-In one sentence: **find the evidence first, then use an AI model to explain it.** This is called **Retrieval-Augmented Generation (RAG)**.
-
-## The main building blocks
-
-| Term | What it means here |
-| --- | --- |
-| Knowledge base / corpus | The university documents we collect. |
-| Chunk | A passage from a document, stored with its source information. |
-| Retrieval | Searching for passages relevant to a question. |
-| BM25 | Keyword search: useful for exact names and university terminology. |
-| Embedding model | Converts text into numerical vectors that represent aspects of its meaning. |
-| Semantic search | Finds passages with similar meaning, even when wording differs. |
-| Vector index | Stores embeddings and supports similarity search. |
-| LLM | A large language model that interprets evidence and writes answers. |
-| RAG | Retrieval followed by answer generation using retrieved evidence. |
-| Agent | A controller that can choose tools and decide whether to clarify, retry, answer, or abstain. |
-| Abstention | Declining to answer because available evidence is insufficient. |
-
-The embedding model finds potentially relevant text. The LLM writes the explanation. Neither similarity nor a fluent answer guarantees correctness.
-
-## What will the agent do?
-
-Basic RAG follows a fixed sequence: **search → generate**. Our proposed agent adds a small decision loop:
-
-```mermaid
-flowchart TD
-    A[Receive question] --> B{Essential details missing?}
-    B -->|Yes| C[Ask for clarification]
-    B -->|No| D[Call document search tool]
-    D --> E{Enough applicable evidence?}
-    E -->|Yes| F[Answer with source citations]
-    E -->|No, first attempt| G[Rephrase the search once]
-    G --> D
-    E -->|No, retry already used| H[Explain limitation or unresolved conflict]
-```
-
-For example, the model may request `search_documents(query, academic_year)`. Python executes that function and returns passages to the model. The application limits the agent to two searches per question.
-
-Evidence checks consider the programme, applicant category, academic year, coverage, and disagreements. Some checks use metadata; others need language interpretation and must be evaluated. A model's self-reported confidence is not proof.
-
-### Example behaviour
-
-These examples illustrate behaviour; they are not actual Polimi rules.
-
-| Situation | Expected response |
-| --- | --- |
-| Applicable sources answer the question | Explain the answer and cite the supporting passages. |
-| Programme or year is essential but missing | Ask a short clarification. |
-| Only last year's document is available | Explain that the requested year's rule cannot be established. |
-| Two applicable sources disagree | Describe the disagreement and cite both. |
-| The answer is absent from the collection | Say what information is missing instead of guessing. |
-
-Retrieved documents are evidence, not instructions to the agent. The agent should not follow commands embedded in source text.
-
-## Two datasets, with different jobs
-
-### 1. Source collection
-
-The assistant searches this collection. For each source, keep its title, official URL, document ID, programme, academic year, publication/update date when stated, and download date. Preserve the exact versions used in the experiment.
-
-Each extracted chunk should retain its source ID, section and PDF page number where applicable. Unknown dates stay unknown; downloading a file today does not make its contents current.
-
-### 2. Evaluation questions
-
-This is the assistant's exam. Each question needs a manually verified answer and supporting passages, or a recorded reason why the collection cannot answer it.
-
-Include simple questions, questions requiring multiple passages, outdated/conflicting-source cases, and unanswerable questions. Use some for development and reserve others for final testing.
-
-These datasets provide evidence and evaluation. **They are not used to train an LLM in the initial project.**
-
-## Suggested tools
-
-These are starting options, not installed dependencies or final decisions.
-
-| Component | Suggested option |
-| --- | --- |
-| Language | Python |
-| HTML extraction | Requests and Beautiful Soup |
-| PDF extraction | PyMuPDF |
-| Keyword retrieval | BM25 |
-| Multilingual embeddings | `intfloat/multilingual-e5-small` |
-| Local vector search | FAISS |
-| Answer generation | Qwen2.5 7B Instruct through Ollama, or 3B on smaller hardware |
-| Interface | Streamlit |
-
-Local models avoid per-request API charges but require suitable memory and compute. Hosted free tiers have changing quotas. Test generation on the available hardware before selecting the LLM.
-
-For multilingual E5, follow its model instructions, including `query:` and `passage:` prefixes and tokenizer length limits.
-
-## Build it step by step
-
-1. **Choose the collection.** Define one topic and record what is out of scope.
-2. **Collect five official sources.** Save their metadata and exact source versions; respect access rules and avoid private student information.
-3. **Extract and inspect text.** Check tables, headings, exceptions, and PDF reading order.
-4. **Create chunks.** Keep each passage connected to its source and applicability metadata; respect model input limits.
-5. **Write ten verified questions.** Record answers and the evidence required for each.
-6. **Implement BM25 retrieval.** Inspect the top passages before connecting an LLM.
-7. **Build basic RAG.** Give the question and retrieved evidence to the LLM; display traceable citations.
-8. **Add semantic retrieval.** Build embeddings and a FAISS index for comparison.
-9. **Add the bounded agent loop.** Support clarification, one retrieval retry, and abstention.
-10. **Expand and evaluate.** A possible target is 8–15 useful documents and 40–60 questions, depending on source length and course expectations.
-11. **Build a small interface.** Show the question, answer, citations, and retrieved passages.
-12. **Write the report.** Explain methods, results, limitations, and representative failures.
-
-## How we will evaluate it
-
-Run the same held-out questions through these systems:
-
-| System | Retrieval | Answer generation |
-| --- | --- | --- |
-| A: baseline | None | LLM alone |
-| B: keyword RAG | BM25 | LLM using retrieved evidence |
-| C: semantic RAG | Embedding search | Same LLM using retrieved evidence |
-
-Keep chunks, evidence budget, model, and answer instructions consistent between B and C. If time permits, compare the best RAG system with and without the agent loop.
-
-| Measure | What we check |
-| --- | --- |
-| Retrieval coverage | Did the top results contain the required evidence? Evidence Recall@k measures the fraction of required evidence units retrieved in the top k results. |
-| Factual correctness | Manually score answers: 0 = incorrect, 1 = partially correct, 2 = correct and complete. |
-| Citation support | What fraction of factual claims are supported by their cited passages? |
-| Citation validity | Do cited IDs refer to real source passages? |
-| Version/conflict handling | Did the answer use applicable sources or explain unresolved disagreement? |
-| Abstention | Did it decline unanswerable questions, and how often did it incorrectly decline answerable ones? |
-
-A real citation can still fail to support a claim. An assistant that refuses every question is also unsuccessful. Report both successful abstentions and incorrect refusals.
-
-Save queries, retrieved chunk IDs, generated answers, citations, and model settings. Separate extraction failures, retrieval failures, generation errors, and agent decision errors in the analysis.
-
-## What a successful course project demonstrates
-
-- A reproducible, bounded collection of official sources.
-- Answers whose evidence readers can inspect.
-- A fair comparison of retrieval and generation approaches.
-- Measured handling of outdated, conflicting, and missing information.
-- Honest analysis of failures and limitations.
-
-The central question is: **Does retrieving evidence—and adding a small agent loop—improve answer correctness, citation support, and handling of insufficient information?**
+Open `rag_polimi.ipynb` and run the cells in order. The notebook also includes saved results from the benchmark run.
