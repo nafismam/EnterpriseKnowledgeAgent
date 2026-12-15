@@ -16,6 +16,7 @@ import numpy as np
 import pymupdf
 
 from .agent import PROGRAMME_ALIASES
+from .course_groups import group_name, lookup_group, requested_groups
 from nltk.stem.snowball import SnowballStemmer
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
@@ -223,7 +224,7 @@ PROGRAMME_NAMES = {
 }
 
 
-ITALIAN_MARKERS = {"quanti", "quante", "quale", "quali", "semestre", "corso", "nel", "tirocinio", "domanda", "dove", "quando", "vorrei", "devo", "posso", "richiesti", "ottenere", "laurearmi", "obbligatorio", "crediti", "insegnamento", "serve", "magistrale", "laurea", "ciao"}
+ITALIAN_MARKERS = {"quanti", "quante", "quale", "quali", "semestre", "corso", "nel", "tirocinio", "domanda", "dove", "quando", "vorrei", "devo", "posso", "richiesti", "ottenere", "laurearmi", "obbligatorio", "crediti", "insegnamento", "insegnamenti", "corsi", "elenca", "mostrami", "serve", "magistrale", "laurea", "ciao"}
 
 
 ENGLISH_MARKERS = {"what", "which", "how", "when", "where", "does", "is", "the", "credits", "can", "need", "required"}
@@ -244,6 +245,11 @@ def question_scope(question):
             programmes.add(programme)
     if tracks:
         programmes.add("Computer Science and Engineering")
+
+    if not programmes:
+        groups = requested_groups(question, chunks)
+        if groups:
+            programmes = {record["programme"] for record in chunks if group_name(record) in groups}
 
     years = set()
     for start, end in re.findall(r"\b(20\d{2})\s*[/–-]\s*(20\d{2}|\d{2})\b", question):
@@ -438,6 +444,13 @@ def course_request(question):
 
 def lookup_course(question, scope, selected_code=None):
     """Answer only when eligible PDF rows agree on all requested fields."""
+    if selected_code is None:
+        group_reply = lookup_group(
+            question, chunks, (chunks[index] for index in eligible_indices(chunks, scope)),
+            scope.get("language", "EN"),
+        )
+        if group_reply is not None:
+            return group_reply
     request = course_request(question)
     if request is None:
         return None

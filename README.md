@@ -26,6 +26,13 @@ earlier thread from **History**. Chats and agent context are saved in
 generated answer may need to download the retrieval models. Source links
 open the local PDFs at the cited page.
 
+For course-group tables, you can count distinct course codes or list courses
+with exact credit and semester filters. Try “How many distinct courses are
+listed in TABA for T2A in 2026/27?” or “List the TABA courses worth 5 CFU in
+the second semester.” The assistant reads the extracted tables and cites
+the pages used, without calling Ollama. Requirements about how many courses
+students must take are handled through the regulations search.
+
 ## Run the terminal chatbot
 
 Install Python 3.12 and Ollama. On Windows, open PowerShell in the repository

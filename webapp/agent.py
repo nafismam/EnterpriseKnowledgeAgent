@@ -104,7 +104,7 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
         action = say(f"Searched the {programme} regulations.", f"Consultato il regolamento di {programme}.")
     else:
         state["last_course"] = reply.get("course_code")
-        action = say(f"Read a course table in the {programme} regulations.", f"Consultata la tabella degli insegnamenti di {programme}.")
+        action = reply.get("action") or say(f"Read a course table in the {programme} regulations.", f"Consultata la tabella degli insegnamenti di {programme}.")
 
     state.update(pending_question=None, course_codes=[])
     if reply["error"] == "unsupported_numeric_citation":
