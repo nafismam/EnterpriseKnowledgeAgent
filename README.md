@@ -10,9 +10,9 @@
 
 ## Run the local chat website
 
-From the repository folder, open Ollama and make sure `qwen3:8b` appears in
-`ollama list`. Install the same Python dependencies as the terminal chatbot,
-then launch the site.
+Open the repository folder with your Python environment active. Start Ollama
+and check `ollama list` for `qwen3:8b`. Install the website dependencies,
+pull the model if it is missing, and launch the site.
 
 ```powershell
 python -m pip install -r requirements-chat.txt
@@ -34,27 +34,6 @@ listed in TABA for T2A in 2026/27?” or “List the TABA courses worth 5 CFU in
 the second semester.” The assistant reads the extracted tables and cites
 the pages used, without calling Ollama. Requirements about how many courses
 students must take are handled through the regulations search.
-
-## Run the terminal chatbot
-
-Install Python 3.12 and Ollama. On Windows, open PowerShell in the repository
-folder and run:
-
-```powershell
-py -3.12 -m venv .venv-chat
-.\.venv-chat\Scripts\python.exe -m pip install -r requirements-chat.txt
-ollama pull qwen3:8b
-.\.venv-chat\Scripts\python.exe chatbot.py
-```
-
-If your existing Python environment already has the dependencies, run
-`python chatbot.py`. The chat uses local Ollama. The shared chat service
-is available as `webapp.chat.PolimiChat` for the website interface.
-
-Ask in English or Italian. If the agent needs your programme or a course code,
-reply with that detail in the same session. Use `/new` to clear the conversation
-and `/quit` to exit. The first question that needs full retrieval can take
-longer while the local models load.
 
 ## Current Polimi notebook
 
