@@ -6,6 +6,26 @@
 
 **How many credits is Machine Learning in T2I, and when is it taught?** The assistant reads the course table and returns **5 CFU, second semester**, citing page 12 of the Computer Science regulations.
 
+## Run the local chat website
+
+From the repository folder, open Ollama and make sure `qwen3:8b` appears in
+`ollama list`. Install the same Python dependencies as the terminal chatbot,
+then launch the site.
+
+```powershell
+python -m pip install -r requirements-chat.txt
+ollama pull qwen3:8b
+python website.py
+```
+
+Open [the local chat](http://127.0.0.1:8765). Ask in English or Italian. The
+agent understands programme replies such as `CS`, `Computer`, `Arch`, and
+`Electrical`. Choose **New chat** for a fresh conversation or select an
+earlier thread from **History**. Chats and agent context are saved in
+`data/web_chat.sqlite3` and restored in the same browser profile. The first
+generated answer may need to download the retrieval models. Source links
+open the local PDFs at the cited page.
+
 ## Run the terminal chatbot
 
 Install Python 3.12 and Ollama. On Windows, open PowerShell in the repository
@@ -20,7 +40,7 @@ ollama pull qwen3:8b
 
 If your existing Python environment already has the dependencies, run
 `python chatbot.py`. The chat uses local Ollama. The shared chat service
-is available as `webapp.chat.PolimiChat` for a future website interface.
+is available as `webapp.chat.PolimiChat` for the website interface.
 
 Ask in English or Italian. If the agent needs your programme or a course code,
 reply with that detail in the same session. Use `/new` to clear the conversation

@@ -14,6 +14,8 @@ from urllib.request import Request, urlopen
 
 import numpy as np
 import pymupdf
+
+from .agent import PROGRAMME_ALIASES
 from nltk.stem.snowball import SnowballStemmer
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
@@ -221,10 +223,10 @@ PROGRAMME_NAMES = {
 }
 
 
-ITALIAN_MARKERS = {"quanti", "quante", "quale", "quali", "semestre", "corso", "nel", "tirocinio", "domanda"}
+ITALIAN_MARKERS = {"quanti", "quante", "quale", "quali", "semestre", "corso", "nel", "tirocinio", "domanda", "dove", "quando", "vorrei", "devo", "posso", "richiesti", "ottenere", "laurearmi", "obbligatorio", "crediti", "insegnamento", "serve", "magistrale", "laurea", "ciao"}
 
 
-ENGLISH_MARKERS = {"what", "which", "how", "when", "where", "does", "is", "the", "credits"}
+ENGLISH_MARKERS = {"what", "which", "how", "when", "where", "does", "is", "the", "credits", "can", "need", "required"}
 
 
 def question_scope(question):
@@ -234,6 +236,12 @@ def question_scope(question):
         programme for programme, names in PROGRAMME_NAMES.items()
         if any(re.search(rf"\b{re.escape(name)}\b", normalized) for name in names)
     }
+    short_name = PROGRAMME_ALIASES.get(normalized.strip().rstrip(" .!?"))
+    if short_name:
+        programmes.add(short_name)
+    for alias, programme in PROGRAMME_ALIASES.items():
+        if re.search(rf"\b(?:in|for|per|studio|study)\s+{alias}(?=\s*[.!?,;:]|\s*$)", normalized):
+            programmes.add(programme)
     if tracks:
         programmes.add("Computer Science and Engineering")
 
@@ -327,7 +335,7 @@ def rerank_candidates(question, records, positions):
     return [candidates[i] for i in order], elapsed, origin
 
 
-def generate_cited_answer(question, records):
+def generate_cited_answer(question, records, language="unknown"):
     settings = PROVIDERS["ollama"]
     excerpts = []
     for number, record in enumerate(records, 1):
@@ -339,6 +347,9 @@ def generate_cited_answer(question, records):
         "When evidence cannot answer all parts, set status to not_found, answer to an empty string, "
         "and citations to an empty array. Do not include an explanation of your process."
     )
+    if language in {"IT", "EN"}:
+        answer_language = "Italian" if language == "IT" else "English"
+        instructions += f" Write the answer field in {answer_language}; preserve official course names."
     messages = [
         {"role": "system", "content": instructions},
         {"role": "user", "content": f"Question: {question}\n\n" + "\n\n".join(excerpts)},
@@ -454,6 +465,9 @@ def lookup_course(question, scope, selected_code=None):
             if field == "credits" and credits:
                 facts.append(f"{credits[1]} CFU")
             elif field == "semester" and period:
+                if scope.get("language") == "IT":
+                    period = re.sub(r"\b1st semester\b", "primo semestre", period, flags=re.I)
+                    period = re.sub(r"\b2nd semester\b", "secondo semestre", period, flags=re.I)
                 facts.append(period)
         if len(facts) != len(requested):
             return None
@@ -493,16 +507,19 @@ def check_numeric_citations(result, records):
     if result["error"] or result["answer"] == "NOT FOUND":
         return result
 
-    answer = re.sub(r"\[\d+\]", "", result["answer"])
-    answer = re.sub(r"(?m)^\s*\d+[.)]\s+", "", answer)
+    # The structured citation field is authoritative, even if Qwen repeats
+    # excerpt numbers in the answer text.
+    answer = re.sub(r"\s*\[\d+\]", "", result["answer"]).strip()
+    claims = re.sub(r"(?m)^\s*\d+[.)]\s+", "", answer)
     evidence_numbers = set()
     for source in result["sources"]:
         record = records[source["number"] - 1]
         evidence_numbers.update(numeric_values(record["text"]))
         evidence_numbers.update(numeric_values(record["context"]))
 
-    if numeric_values(answer) <= evidence_numbers:
-        return result
+    if numeric_values(claims) <= evidence_numbers:
+        citations = " ".join(f"[{source['number']}]" for source in result["sources"])
+        return {**result, "answer": f"{answer} {citations}".strip()}
     return {**result, "answer": "", "sources": [], "error": "unsupported_numeric_citation"}
 
 
@@ -521,7 +538,7 @@ def answer_demo_question(question, scope):
     passages = []
     for position in positions:
         passages.append(chunks[position])
-    answer = generate_cited_answer(question, passages)
+    answer = generate_cited_answer(question, passages, scope.get("language", "unknown"))
     return check_numeric_citations(answer, passages)
 
 

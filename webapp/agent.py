@@ -4,10 +4,18 @@ import re
 from urllib.error import URLError
 
 
+PROGRAMME_ALIASES = {
+    "cs": "Computer Science and Engineering",
+    "computer": "Computer Science and Engineering",
+    "arch": "Architecture",
+    "electrical": "Electrical Engineering",
+}
+
+
 def new_conversation():
     return {
         "programme": None, "pending_question": None, "course_codes": [],
-        "tracks": set(), "last_course": None,
+        "tracks": set(), "last_course": None, "language": "EN",
     }
 
 
@@ -18,14 +26,25 @@ def clarification(message, action):
 def respond(message, state, question_scope, programme_names, lookup_course, search):
     """Choose the next action using this session's programme and course context."""
     follow_up = message.casefold().rstrip("? .")
+    italian_follow_up = re.fullmatch(r"(?:e )?(?:quando si tiene|in quale semestre si tiene|in che semestre si tiene)", follow_up)
     field = re.fullmatch(
         r"(?:and )?(?:when is it (?:taught|offered)|in which semester is it taught|what about the semester)",
         follow_up,
     )
-    if state["last_course"] and field:
-        message = f"In which semester is {state['last_course']} taught"
+    if state["last_course"] and (italian_follow_up or field):
+        code = state["last_course"]
+        message = f"In quale semestre si tiene {code}" if italian_follow_up else f"In which semester is {code} taught"
     scope = question_scope(message)
     pending = state["pending_question"]
+    original_scope = question_scope(pending) if pending else scope
+    language = original_scope["language"]
+    if language != "unknown":
+        state["language"] = language
+    scope["language"] = state["language"]
+
+    def say(english, italian):
+        return italian if state["language"] == "IT" else english
+
     programme = state["programme"]
     course_codes = state["course_codes"]
     selected_code = None
@@ -33,9 +52,9 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
     if course_codes:
         code_reply = re.fullmatch(r"(?:course code |code |codice )?(\d{6})[.!]?", message, re.I)
         if code_reply is None or code_reply[1] not in course_codes:
-            return clarification("Please choose a course code: " + ", ".join(course_codes), "Asked for the course code.")
+            return clarification(say("Please choose a course code: ", "Scegli un codice del corso: ") + ", ".join(course_codes), say("Asked for the course code.", "Richiesto il codice del corso."))
         selected_code = code_reply[1]
-        scope = question_scope(pending)
+        scope = {**original_scope, "language": state["language"]}
     elif len(scope["programmes"]) == 1:
         programme = next(iter(scope["programmes"]))
     elif scope["programmes"] or pending is not None:
@@ -46,17 +65,16 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
             state["pending_question"] = message
             state["last_course"] = None
         options = ", ".join(programme_names)
-        return clarification(f"Which programme do you mean? {options}.", "Asked for the programme.")
+        return clarification(say(f"Which programme do you mean? {options}.", f"A quale corso di laurea ti riferisci? {options}."), say("Asked for the programme.", "Richiesto il corso di laurea."))
 
     label = message.casefold().rstrip(" .!?")
-    if pending is None and label in programme_names[programme]:
+    if pending is None and (label in programme_names[programme] or label in PROGRAMME_ALIASES or label == programme.casefold()):
         state.update(programme=programme, tracks=set(), last_course=None)
-        return clarification(f"What would you like to know about {programme}?", "Selected the programme.")
+        return clarification(say(f"What would you like to know about {programme}?", f"Cosa vuoi sapere su {programme}?"), say("Selected the programme.", "Corso di laurea selezionato."))
 
     scope["programmes"] = {programme}
     question = pending or message
     if pending is not None:
-        original_scope = question_scope(pending)
         scope["years"] = scope["years"] or original_scope["years"]
         if programme == "Computer Science and Engineering":
             scope["tracks"] = scope["tracks"] or original_scope["tracks"]
@@ -70,28 +88,29 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
     if reply is not None and "course_codes" in reply:
         state["pending_question"] = question
         state["course_codes"] = reply["course_codes"]
-        return clarification("Which course code do you mean? " + ", ".join(reply["course_codes"]),
-                             "Asked for the course code.")
+        return clarification(say("Which course code do you mean? ", "A quale codice del corso ti riferisci? ") + ", ".join(reply["course_codes"]),
+                             say("Asked for the course code.", "Richiesto il codice del corso."))
 
     if reply is None:
         search_question = question
         if programme not in question_scope(question)["programmes"]:
-            search_question = f"{question} Programme: {programme}."
+            label = say("Programme", "Corso di laurea")
+            search_question = f"{question} {label}: {programme}."
         try:
             reply = search(search_question, scope)
         except (URLError, TimeoutError):
-            return clarification("The local model could not respond. Check that Ollama is running and Qwen3 8B is installed.",
-                                 "Tried to search the regulations.")
-        action = f"Searched the {programme} regulations."
+            return clarification(say("The local model could not respond. Check that Ollama is running and Qwen3 8B is installed.", "Il modello locale non ha risposto. Verifica che Ollama sia in esecuzione e che Qwen3 8B sia installato."),
+                                 say("Tried to search the regulations.", "Tentativo di ricerca nel regolamento."))
+        action = say(f"Searched the {programme} regulations.", f"Consultato il regolamento di {programme}.")
     else:
         state["last_course"] = reply.get("course_code")
-        action = f"Read a course table in the {programme} regulations."
+        action = say(f"Read a course table in the {programme} regulations.", f"Consultata la tabella degli insegnamenti di {programme}.")
 
     state.update(pending_question=None, course_codes=[])
     if reply["error"] == "unsupported_numeric_citation":
-        return clarification("I couldn't verify all the numbers from the cited passages.", action)
+        return clarification(say("I couldn't verify all the numbers from the cited passages.", "Non ho potuto verificare tutti i numeri nei passaggi citati."), action)
     if reply["error"]:
-        return clarification("I couldn't verify the model's reply.", action)
+        return clarification(say("I couldn't verify the model's reply.", "Non ho potuto verificare la risposta del modello."), action)
     if reply["answer"] == "NOT FOUND":
-        return clarification("I couldn't find enough evidence in the loaded regulations.", action)
+        return clarification(say("I couldn't find enough evidence in the loaded regulations.", "Non ho trovato informazioni sufficienti nei regolamenti caricati."), action)
     return {"answer": reply["answer"], "action": action, "sources": reply["sources"]}

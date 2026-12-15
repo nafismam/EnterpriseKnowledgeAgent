@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <title>Polimi Study Plan</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Conversation history">
+      <div class="identity"><span class="emblem" aria-hidden="true">P</span><div><strong>Polimi</strong><span>STUDY PLAN ASSISTANT</span></div></div>
+      <button class="new-chat" id="new-chat" type="button"><span aria-hidden="true">＋</span> New chat</button>
+      <div class="history-heading">History</div>
+      <nav id="history" class="history" aria-label="Saved chats"></nav>
+      <div class="sidebar-footer"><span class="local-dot" aria-hidden="true"></span> Local workspace</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <button id="toggle-history" class="menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Show history">☰</button>
+        <div class="current-title" id="current-title">Study Plan Assistant</div>
+        <span class="academic-year">2026 / 27</span>
+      </header>
+      <div class="content" id="scroll-area">
+        <section id="welcome" class="welcome">
+          <div class="welcome-mark" aria-hidden="true">P<span>.</span></div>
+          <h1>Ask about your<br>study plan.</h1>
+          <p>Ask in English or Italian about Polimi study regulations. Follow the sources back to the original PDFs.</p>
+          <div class="examples" aria-label="Example questions">
+            <button type="button" data-question="How many credits is Machine Learning?"><span>Course credits</span>How many credits is Machine Learning?<b aria-hidden="true">↑</b></button>
+            <button type="button" data-question="Quanti CFU vale Machine Learning?"><span>In italiano</span>Quanti CFU vale Machine Learning?<b aria-hidden="true">↑</b></button>
+          </div>
+        </section>
+        <section id="messages" class="messages" aria-label="Chat messages" aria-live="polite"></section>
+      </div>
+      <div class="input-area">
+        <p id="status" role="status" hidden></p>
+        <form id="composer" class="composer">
+          <label class="sr-only" for="question">Ask about your study plan</label>
+          <textarea id="question" placeholder="Ask about your study plan…" maxlength="2000" rows="1" required></textarea>
+          <button type="submit" id="send" aria-label="Send message">↑</button>
+        </form>
+        <div class="composer-foot">Computer Science &amp; Engineering <span>·</span> Architecture <span>·</span> Electrical Engineering</div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
