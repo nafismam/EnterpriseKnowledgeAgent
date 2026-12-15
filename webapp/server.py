@@ -187,10 +187,14 @@ def handler_for(history, chat_factory):
                     "error": "The search service could not finish. Check the Python terminal, then retry.",
                 })
             messages = json.loads(chat["messages"])
-            messages.extend([
-                {"role": "user", "text": message.strip()},
-                {"role": "assistant", "text": reply["answer"], "action": reply["action"], "sources": reply["sources"]},
-            ])
+            assistant_message = {
+                "role": "assistant", "text": reply["answer"],
+                "action": reply["action"], "sources": reply["sources"],
+            }
+            for key in ("status", "intent", "missing", "options"):
+                if key in reply:
+                    assistant_message[key] = reply[key]
+            messages.extend([{"role": "user", "text": message.strip()}, assistant_message])
             result = history.append(owner, chat, messages, service.state)
             if result is None:
                 return self.json(HTTPStatus.CONFLICT, {"error": "This chat changed in another tab. Refresh and retry."})

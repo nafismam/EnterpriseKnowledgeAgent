@@ -17,15 +17,19 @@ def group_name(record):
     return match[1].upper() if match else None
 
 
-def requested_groups(question, records):
-    """Recognize counts and lists of published groups, leaving rules to RAG."""
-    if not ACTION.search(question) or not COURSES.search(question) or RULE.search(question):
-        return set()
+def mentioned_groups(question, records):
     groups = {name for record in records if (name := group_name(record))}
     return {
         name for name in groups
         if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", question, re.IGNORECASE)
     }
+
+
+def requested_groups(question, records):
+    """Recognize counts and lists of published groups, leaving rules to RAG."""
+    if not ACTION.search(question) or not COURSES.search(question) or RULE.search(question):
+        return set()
+    return mentioned_groups(question, records)
 
 
 def lookup_group(question, all_records, scoped_records, language):

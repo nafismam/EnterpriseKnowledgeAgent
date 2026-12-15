@@ -28,6 +28,11 @@ earlier thread from **History**. Chats and agent context are saved in
 generated answer may need to download the retrieval models. Source links
 open the local PDFs at the cited page.
 
+For questions that need interpretation, the chatbot can give a cited partial
+answer and identify what it could not verify. When a question is ambiguous or
+only related evidence is available, the chat can offer clickable follow-up
+questions. A clear question without useful evidence receives an abstention.
+
 For course-group tables, you can count distinct course codes or list courses
 with exact credit and semester filters. Try “How many distinct courses are
 listed in TABA for T2A in 2026/27?” or “List the TABA courses worth 5 CFU in

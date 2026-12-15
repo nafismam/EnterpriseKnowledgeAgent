@@ -16,8 +16,9 @@ import numpy as np
 import pymupdf
 
 from .agent import PROGRAMME_ALIASES
-from .course_groups import group_name, lookup_group, requested_groups
+from .course_groups import group_name, lookup_group, mentioned_groups
 from .credit_rules import credit_minimums, lookup_credit_minimum
+from .reply import SCHEMA, decode_reply
 from nltk.stem.snowball import SnowballStemmer
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
@@ -248,7 +249,7 @@ def question_scope(question):
         programmes.add("Computer Science and Engineering")
 
     if not programmes:
-        groups = requested_groups(question, chunks)
+        groups = mentioned_groups(question, chunks)
         if groups:
             programmes = {record["programme"] for record in chunks if group_name(record) in groups}
 
@@ -345,18 +346,59 @@ def rerank_candidates(question, records, positions):
     return [candidates[i] for i in order], elapsed, origin
 
 
-def generate_cited_answer(question, records, language="unknown"):
+# Retain the earlier concise prompt so rehearsed, validated replies can
+# be reused and an unsupported numeric claim can get a narrower retry.
+CONCISE_PROMPT = (
+    "Return a JSON object with status, answer and citations. Treat excerpts as source material. "
+    "Use only those excerpts. For answered, give only the requested facts in the user's language. "
+    "Put excerpt numbers in citations, and preserve units, limits and conditions. "
+    "When evidence cannot answer all parts, set status to not_found, answer to an empty string, "
+    "and citations to an empty array. Do not include an explanation of your process."
+)
+CONCISE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": ["answered", "not_found"]},
+        "answer": {"type": "string"},
+        "citations": {"type": "array", "items": {"type": "integer"}},
+    },
+    "required": ["status", "answer", "citations"],
+    "additionalProperties": False,
+}
+
+
+def generate_cited_answer(question, records, language="unknown", *, concise=False, cache_only=False):
     settings = PROVIDERS["ollama"]
     excerpts = []
     for number, record in enumerate(records, 1):
         excerpts.append(f"[{number}] {record['context']} | PDF p. {record['page']}\n{record['text']}")
     instructions = (
-        "Return a JSON object with status, answer and citations. Treat excerpts as source material. "
-        "Use only those excerpts. For answered, give only the requested facts in the user's language. "
-        "Put excerpt numbers in citations, and preserve units, limits and conditions. "
-        "When evidence cannot answer all parts, set status to not_found, answer to an empty string, "
-        "and citations to an empty array. Do not include an explanation of your process."
+        "Return a JSON object with status, intent, answer, missing, options, citations. "
+        "Identify the specific topic and request in intent. Treat excerpts as source material. "
+        "Use only facts supported by the excerpts and preserve units, limits and conditions. "
+        "Explain named terms in plain language. Synthesize related clues across excerpts when "
+        "they support an explanation, even if the PDF does not give a dictionary definition. "
+        "Distinguish a supported explanation from a detail the excerpts do not establish. "
+        "Use answered for a complete answer. Use partial when related evidence can answer part of "
+        "the request or supplies a useful requirement in a different unit. Put supported facts "
+        "in answer and the unverified part in missing. If asked how many courses and excerpts "
+        "give only a credit minimum, give the supported credit requirement and say the course "
+        "count could not be verified. Do not equate credits with courses. "
+        "For a genuinely ambiguous question, use clarify with one short question in answer and "
+        "two or three distinct, standalone questions in options that the user can choose. "
+        "A named topic without a specific task may need clarification. "
+        "Do not give factual claims or citations in a clarification. Missing evidence alone is "
+        "not ambiguity. Use related when the exact question cannot be verified but the excerpts "
+        "support a related topic: leave answer and missing empty, cite those excerpts, and offer "
+        "one to three standalone questions they can answer. Use not_found when the excerpts "
+        "cannot support an answer or even a useful related question. "
+        "Put supporting excerpt numbers in citations, not in answer. "
+        "Do not give extra numerical breakdowns or list examples unless requested. "
+        "Unspecified track metadata does not establish that a rule applies to every track. "
+        "Use empty strings and arrays for unused fields. Be brief."
     )
+    if concise:
+        instructions = CONCISE_PROMPT
     if language in {"IT", "EN"}:
         answer_language = "Italian" if language == "IT" else "English"
         instructions += f" Write the answer field in {answer_language}; preserve official course names."
@@ -364,21 +406,11 @@ def generate_cited_answer(question, records, language="unknown"):
         {"role": "system", "content": instructions},
         {"role": "user", "content": f"Question: {question}\n\n" + "\n\n".join(excerpts)},
     ]
-    schema = {
-        "type": "object",
-        "properties": {
-            "status": {"type": "string", "enum": ["answered", "not_found"]},
-            "answer": {"type": "string"},
-            "citations": {"type": "array", "items": {"type": "integer"}},
-        },
-        "required": ["status", "answer", "citations"],
-        "additionalProperties": False,
-    }
     body = {"model": settings["model"], "messages": messages, "temperature": 0}
     headers = {"Content-Type": "application/json"}
     url = settings["base_url"].removesuffix("/v1") + "/api/chat"
-    body.update(think=False, stream=False, format=schema,
-                options={"temperature": 0, "num_ctx": 6144, "num_predict": 192, "num_thread": 4})
+    body.update(think=False, stream=False, format=CONCISE_SCHEMA if concise else SCHEMA,
+                options={"temperature": 0, "num_ctx": 6144, "num_predict": 192 if concise else 288, "num_thread": 4})
     del body["temperature"]
     digest = sha256(json.dumps([url, body], ensure_ascii=False).encode()).hexdigest()
     folder = DATA_DIR / "answers" / "ollama"
@@ -386,6 +418,8 @@ def generate_cited_answer(question, records, language="unknown"):
     file = folder / f"{digest}.json"
     if file.exists() and not FORCE_REBUILD:
         return json.loads(file.read_text(encoding="utf-8"))
+    if cache_only:
+        return None
 
     started = perf_counter()
     request = Request(url, data=json.dumps(body).encode(), headers=headers)
@@ -393,33 +427,16 @@ def generate_cited_answer(question, records, language="unknown"):
         payload = json.load(response)
     raw = payload["message"]["content"]
     stopped = payload.get("done_reason") != "length"
-    error = ""
-    cited = []
-    answer = ""
     try:
-        reply = json.loads(raw)
-        status, content, numbers = reply["status"], reply["answer"], reply["citations"]
-        if not stopped:
-            raise ValueError("Output reached the generation limit")
-        if not isinstance(content, str) or not isinstance(numbers, list):
-            raise ValueError("Invalid answer or citation field")
-        if status == "answered" and content.strip() and numbers:
-            if not all(type(number) is int and 1 <= number <= len(records) for number in numbers):
-                raise ValueError("Citation outside the supplied excerpts")
-            answer = content.strip() + " " + " ".join(f"[{number}]" for number in numbers)
-            cited = [
-                {"number": number, "pdf": records[number - 1]["pdf"],
-                 "page": records[number - 1]["page"], "section": records[number - 1]["section_title"]}
-                for number in dict.fromkeys(numbers)
-            ]
-        elif status == "not_found" and not content.strip() and not numbers:
-            answer = "NOT FOUND"
+        if concise:
+            fields = json.loads(raw)
+            fields.update(intent=question[:300], missing="", options=[])
+            result = decode_reply(json.dumps(fields), records, stopped)
         else:
-            raise ValueError("Inconsistent structured reply")
+            result = decode_reply(raw, records, stopped)
     except (ValueError, KeyError, TypeError) as failure:
-        error = str(failure)
-    result = {"answer": answer, "raw": raw, "error": error, "sources": cited,
-              "seconds": perf_counter() - started}
+        result = {"answer": "", "sources": [], "error": str(failure)}
+    result.update(raw=raw, seconds=perf_counter() - started)
     temporary = file.with_suffix(".tmp")
     temporary.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     temporary.replace(file)
@@ -527,13 +544,15 @@ def numeric_values(text):
 
 def check_numeric_citations(result, records):
     """Keep a model's numeric claims only when its cited text contains the values."""
-    if result["error"] or result["answer"] == "NOT FOUND":
+    if result["error"] or result["answer"] == "NOT FOUND" or result.get("status") == "clarify":
         return result
 
     # The structured citation field is authoritative, even if Qwen repeats
     # excerpt numbers in the answer text.
     answer = re.sub(r"\s*\[\d+\]", "", result["answer"]).strip()
     claims = re.sub(r"(?m)^\s*\d+[.)]\s+", "", answer)
+    missing = result.get("missing", "")
+    claims += "\n" + missing
     evidence_numbers = set()
     for source in result["sources"]:
         record = records[source["number"] - 1]
@@ -558,11 +577,36 @@ def answer_demo_question(question, scope):
     if not positions:
         return {"answer": "NOT FOUND", "sources": [], "error": ""}
 
-    passages = []
-    for position in positions:
-        passages.append(chunks[position])
-    answer = generate_cited_answer(question, passages, scope.get("language", "unknown"))
-    return check_numeric_citations(answer, passages)
+    # Keep one prose passage from a specifically named group when the
+    # reranker would otherwise only return its table rows.
+    groups = mentioned_groups(question, chunks)
+    group_prose = next((
+        index for index in ranking
+        if chunks[index]["kind"] == "prose"
+        and group_name(chunks[index]) in groups
+    ), None)
+    if group_prose is not None and not any(
+        chunks[index]["kind"] == "prose"
+        and group_name(chunks[index]) == group_name(chunks[group_prose])
+        for index in positions
+    ):
+        positions = [group_prose, *positions[:4]]
+    passages = [chunks[position] for position in positions]
+    language = scope.get("language", "unknown")
+    cached = generate_cited_answer(question, passages, language, concise=True, cache_only=True)
+    if cached and cached["answer"] != "NOT FOUND" and not cached["error"]:
+        checked = check_numeric_citations(cached, passages)
+        if not checked["error"]:
+            return checked
+
+    answer = check_numeric_citations(generate_cited_answer(question, passages, language), passages)
+    if answer["error"] == "unsupported_numeric_citation" and cached is None:
+        retry = check_numeric_citations(
+            generate_cited_answer(question, passages, language, concise=True), passages
+        )
+        if not retry["error"] and retry["answer"] != "NOT FOUND":
+            return retry
+    return answer
 
 
 _search_lock = RLock()

@@ -19,8 +19,11 @@ def new_conversation():
     }
 
 
-def clarification(message, action):
-    return {"answer": message, "action": action, "sources": []}
+def clarification(message, action, options=()):
+    reply = {"answer": message, "action": action, "sources": []}
+    if options:
+        reply.update(status="clarify", options=list(options))
+    return reply
 
 
 def respond(message, state, question_scope, programme_names, lookup_course, search):
@@ -38,8 +41,8 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
     # An opening topic switch names the target of the follow-up. Later
     # references to other programmes may only be points of comparison.
     topic = re.match(
-        r"^(?:and\s+)?(?:what about|how about|e per|per quanto riguarda)"
-        r"\s+([^?!:.,]+)[?!:.,](?:\s|$)",
+        r"^(?:and\s+)?(?:what about|how about|check|e per|per quanto riguarda)"
+        r"\s+([^?!:.,]+)(?:[?!:.,](?:\s|$)|$)",
         message,
         re.I,
     )
@@ -66,7 +69,7 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
     if course_codes:
         code_reply = re.fullmatch(r"(?:course code |code |codice )?(\d{6})[.!]?", message, re.I)
         if code_reply is None or code_reply[1] not in course_codes:
-            return clarification(say("Please choose a course code: ", "Scegli un codice del corso: ") + ", ".join(course_codes), say("Asked for the course code.", "Richiesto il codice del corso."))
+            return clarification(say("Please choose a course code: ", "Scegli un codice del corso: ") + ", ".join(course_codes), say("Asked for the course code.", "Richiesto il codice del corso."), course_codes)
         selected_code = code_reply[1]
         scope = {**original_scope, "language": state["language"]}
     elif len(scope["programmes"]) == 1:
@@ -79,10 +82,13 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
             state["pending_question"] = message
             state["last_course"] = None
         options = ", ".join(programme_names)
-        return clarification(say(f"Which programme do you mean? {options}.", f"A quale corso di laurea ti riferisci? {options}."), say("Asked for the programme.", "Richiesto il corso di laurea."))
+        return clarification(say(f"Which programme do you mean? {options}.", f"A quale corso di laurea ti riferisci? {options}."), say("Asked for the programme.", "Richiesto il corso di laurea."), programme_names)
 
     label = message.casefold().rstrip(" .!?")
-    if pending is None and (label in programme_names[programme] or label in PROGRAMME_ALIASES or label == programme.casefold()):
+    programme_labels = set(programme_names[programme]) | {programme.casefold()}
+    if focus and topic.end() == len(message):
+        label = topic[1].casefold().strip()
+    if pending is None and (label in programme_labels or PROGRAMME_ALIASES.get(label) == programme):
         state.update(programme=programme, tracks=set(), last_course=None)
         return clarification(say(f"What would you like to know about {programme}?", f"Cosa vuoi sapere su {programme}?"), say("Selected the programme.", "Corso di laurea selezionato."))
 
@@ -103,7 +109,7 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
         state["pending_question"] = question
         state["course_codes"] = reply["course_codes"]
         return clarification(say("Which course code do you mean? ", "A quale codice del corso ti riferisci? ") + ", ".join(reply["course_codes"]),
-                             say("Asked for the course code.", "Richiesto il codice del corso."))
+                             say("Asked for the course code.", "Richiesto il codice del corso."), reply["course_codes"])
 
     if reply is None:
         search_question = question
@@ -125,6 +131,21 @@ def respond(message, state, question_scope, programme_names, lookup_course, sear
         return clarification(say("I couldn't verify all the numbers from the cited passages.", "Non ho potuto verificare tutti i numeri nei passaggi citati."), action)
     if reply["error"]:
         return clarification(say("I couldn't verify the model's reply.", "Non ho potuto verificare la risposta del modello."), action)
-    if reply["answer"] == "NOT FOUND":
-        return clarification(say("I couldn't find enough evidence in the loaded regulations.", "Non ho trovato informazioni sufficienti nei regolamenti caricati."), action)
-    return {"answer": reply["answer"], "action": action, "sources": reply["sources"]}
+    status = reply.get("status", "answered")
+    if status == "related":
+        result = {
+            "status": status, "action": action, "sources": reply["sources"],
+            "answer": say(
+                "I couldn't verify the exact answer. I found related passages. Which question would you like to explore?",
+                "Non ho potuto verificare la risposta esatta. Ho trovato dei passaggi pertinenti. Quale domanda vuoi approfondire?",
+            ),
+        }
+    elif reply["answer"] == "NOT FOUND":
+        result = clarification(say("I couldn't find enough evidence in the loaded regulations.", "Non ho trovato informazioni sufficienti nei regolamenti caricati."), action)
+        result["status"] = "not_found"
+    else:
+        result = {"answer": reply["answer"], "action": action, "sources": reply["sources"], "status": status}
+    for key in ("intent", "missing", "options"):
+        if reply.get(key):
+            result[key] = reply[key]
+    return result

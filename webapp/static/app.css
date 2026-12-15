@@ -83,3 +83,7 @@ textarea:focus-visible { outline: 0; }
   .examples { grid-template-columns: 1fr; }
   .welcome { margin-top: 34px; }
 }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.choice { background: #243650; border: 1px solid #405978; border-radius: 8px; padding: 6px 10px; text-align: left; }
+.choice:hover { border-color: var(--accent); }
+.message-gap { color: var(--muted); margin: 8px 0 0; }

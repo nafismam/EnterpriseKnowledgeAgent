@@ -41,6 +41,10 @@ class ProgrammeRoutingTests(unittest.TestCase):
         self.assertTrue(searches[0][0].endswith("Programme: Electrical Engineering."))
         self.assertIn("Searched the Electrical Engineering", reply["action"])
 
+        selection = respond("Check electrical", state, scope, names, lambda *_: None, search)
+        self.assertIn("What would you like to know about Electrical Engineering?", selection["answer"])
+        self.assertEqual(len(searches), 1)
+
         response = respond(
             "Compare Architecture and Electrical Engineering.",
             state, scope, names, lambda *_: None, search,

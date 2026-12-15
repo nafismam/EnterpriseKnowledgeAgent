@@ -22,6 +22,15 @@ class TestChat:
         self.state = new_conversation()
 
     def ask(self, message):
+        if message == "Which host will guarantee my placement?":
+            return {
+                "answer": "I couldn't verify a guaranteed placement.",
+                "intent": "Placement guarantee",
+                "status": "related",
+                "options": ["What placements does the programme describe?"],
+                "action": "Searched the regulations.",
+                "sources": [{"number": 1, "pdf": "regulations.pdf", "page": 8, "section": "Placements"}],
+            }
         if self.state["pending_question"]:
             answer = f"{self.state['pending_question']} → {message}"
             self.state["pending_question"] = None
@@ -75,6 +84,17 @@ class WebsiteTests(unittest.TestCase):
                 with self.assertRaises(HTTPError) as rejected:
                     request(other, url + route)
                 self.assertEqual(rejected.exception.code, 404)
+
+    def test_related_suggestions_are_saved_with_the_source(self):
+        client = build_opener(HTTPCookieProcessor(CookieJar()))
+        with TemporaryDirectory() as temporary, local_server(Path(temporary) / "chat.sqlite3") as url:
+            chat = request(client, url + "/api/chats", {})
+            route = "/api/chats/" + chat["id"]
+            request(client, url + route + "/messages", {"text": "Which host will guarantee my placement?"})
+            saved = request(client, url + route)["messages"][-1]
+            self.assertEqual(saved["status"], "related")
+            self.assertEqual(saved["options"], ["What placements does the programme describe?"])
+            self.assertEqual(saved["sources"][0]["page"], 8)
 
     def test_rejects_bad_requests_and_stale_writes(self):
         client = build_opener(HTTPCookieProcessor(CookieJar()))

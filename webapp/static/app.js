@@ -46,11 +46,22 @@ function node(tag, className, value) {
   return element;
 }
 
-function renderMessage(message) {
+function renderMessage(message, active = false) {
   const user = message.role === "user";
   const article = node("article", user ? "message user" : "message assistant");
   article.append(node("div", "message-label", user ? "You" : "Polimi Assistant"));
   article.append(node("p", "message-text", message.text));
+  if (message.missing) article.append(node("p", "message-gap", message.missing));
+  if (active && message.options?.length) {
+    const choices = node("div", "choices");
+    for (const option of message.options) {
+      const button = node("button", "choice", option);
+      button.type = "button";
+      button.addEventListener("click", () => sendMessage(option));
+      choices.append(button);
+    }
+    article.append(choices);
+  }
   if (message.action) article.append(node("p", "message-action", message.action));
   if (message.sources?.length) {
     const sources = node("div", "sources");
@@ -78,7 +89,8 @@ function renderChat(chat) {
   title.textContent = chat?.title === "New chat" || !chat ? "Study Plan Assistant" : chat.title;
   messages.replaceChildren();
   welcome.hidden = Boolean(chat?.messages.length);
-  for (const message of chat?.messages ?? []) renderMessage(message);
+  const turns = chat?.messages ?? [];
+  turns.forEach((message, index) => renderMessage(message, index === turns.length - 1));
   scrollToEnd();
 }
 
