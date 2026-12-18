@@ -1,5 +1,7 @@
 # Enterprise Knowledge Agent
 
+A student project for the Web and Data Science course at Politecnico di Milano, based on a challenge proposed by **BIP xTech**.
+
 When I arrived at Politecnico di Milano, even a simple question about my study plan could send me through several tables and pages of rules. I built this local chatbot for my Web and Data Science project so students can ask those questions in English or Italian and check the answer against the original PDF.
 
 The app covers the 2026/27 regulations for Computer Science and Engineering, Architecture, and Electrical Engineering. If a question leaves out the programme, the chat can ask you to choose one and then pick up where you left off.
